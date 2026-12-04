@@ -139,8 +139,9 @@ map('n', '<leader>mr', function()
   require('render-markdown').toggle()
 end, { desc = 'Toggle Markdown Render' })
 
--- YANK buffer no more ggyG
-map('n', '<leader>yaa', '%y+<CR>', { desc = 'Yank entire buffer' })
+-- whole buffer operation no more gg<some_key>G
+-- something like y+aa or d+aa or v+aa or =aa
+map({ 'o', 'x' }, 'aa', ':<C-u>normal! ggVG<CR>', { silent = true, desc = 'Yank entire buffer' })
 
 -----------------------------------------------------------
 -- Autocommands
