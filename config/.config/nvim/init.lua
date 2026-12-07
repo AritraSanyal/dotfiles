@@ -266,6 +266,9 @@ require('lazy').setup {
       require('mason-tool-installer').setup { ensure_installed = servers }
       require('mason-lspconfig').setup {
         ensure_installed = servers,
+        automatic_enable = {
+          exclude = { 'rust_analyzer' },
+        },
         handlers = {
           function(server_name)
             -- rustaceanvim handles rust_analyzer setup
