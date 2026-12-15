@@ -13,26 +13,26 @@ $python\
 $character"""
 
 [directory]
-style = "blue"
+style = "bold #cba6f7" # Mauve
 
 [character]
-success_symbol = "[❯](purple)"
-error_symbol = "[❯](red)"
-vimcmd_symbol = "[❮](green)"
+success_symbol = "[❯](bold #74c7ec)" # Sapphire
+error_symbol = "[❯](bold #f38ba8)" # Red
+vimcmd_symbol = "[❮](bold #a6e3a1)" # Green
 
 [git_branch]
 format = "[$branch]($style)"
-style = "bright-black"
+style = "#7f849c" # Overlay 1
 
 [git_status]
-format = "[[(*$conflicted$untracked$modified$staged$renamed$deleted)](218) ($ahead_behind$stashed)]($style)"
-style = "cyan"
-conflicted = "​"
-untracked = "​"
-modified = "​"
-staged = "​"
-renamed = "​"
-deleted = "​"
+format = "[$all_status$ahead_behind]($style) "
+style = "#fab387" # Peach
+conflicted = "="
+untracked = "?"
+modified = "*"
+staged = "+"
+renamed = "»"
+deleted = "✘"
 stashed = "≡"
 
 [git_state]
@@ -41,7 +41,7 @@ style = "bright-black"
 
 [cmd_duration]
 format = "[$duration]($style) "
-style = "yellow"
+style = "#f9e2af" # Yellow
 
 [jj_bookmark]
 format = "[$bookmark(@$remote)$diverged( \\(+$overflow_count others\\))]($style)"
