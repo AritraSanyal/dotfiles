@@ -1,0 +1,15 @@
+theme = "Catppuccin Mocha"
+cursor = "bar"
+content = "words"
+code_language = "any"
+
+[language]
+lang = "english"
+
+[modes]
+default_mode = "normal"
+
+[game]
+time = 60
+# For more information about the configuration check:
+# https://github.com/Pazl27/typy-cli?tab=readme-ov-file#configuration
