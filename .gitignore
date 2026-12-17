@@ -13,3 +13,5 @@ cagent/
 **/qBittorrent.ini
 **/qBittorrent-data.ini
 
+# Temporary files
+temp.md
