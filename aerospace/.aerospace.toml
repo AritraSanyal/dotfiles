@@ -7,7 +7,6 @@ config-version = 2
 # startup programs
 # -----------------------------
 after-startup-command = [
-    'exec-and-forget sketchybar',
     'exec-and-forget borders'
 ]
 
