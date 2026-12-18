@@ -9,7 +9,6 @@ sketchybar --bar "${SB_BAR[@]}" --default "${SB_DEFAULT[@]}"
 
 # Events used by bar components
 sketchybar --add event window_change
-sketchybar --add event front_app_switched
 
 
 # Left side items
