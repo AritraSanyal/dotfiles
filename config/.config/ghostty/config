@@ -2,7 +2,7 @@
 font-size = 20
 
 background-opacity = 1
-theme =  sora
+theme = Catppuccin Mocha
 
 
 macos-titlebar-style = hidden
