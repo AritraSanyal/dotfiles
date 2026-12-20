@@ -38,6 +38,45 @@ local function fold_diagrams(bufnr)
   end
 end
 
+local SORA_D2_HEADER = [[
+vars: {
+  d2-config: {
+    theme: 200
+    theme-overrides: {
+      N1: "#c8d0e0"
+      N2: "#9aa4b8"
+      N3: "#6a7890"
+      N4: "#586478"
+      N5: "#283448"
+      N6: "#1e2430"
+      N7: "#0e1018"
+      B1: "#80c8e0"
+      B2: "#80c8e0"
+      B3: "#1e2430"
+      B4: "#171a24"
+      B5: "#14161e"
+      B6: "#0a0c12"
+      AA2: "#80c8e0"
+      AA4: "#1e2430"
+      AA5: "#14161e"
+      AB4: "#283448"
+      AB5: "#171a24"
+    }
+  }
+}
+]]
+
+--- Prepend Sora overrides when active colorscheme is not Catppuccin
+--- (D2 theme 200 Dark Mauve already matches Catppuccin Mocha).
+--- Modifying source also gives separate diagram.nvim cache hashes per theme.
+local function d2_source_for_theme(source)
+  local cs = vim.g.colors_name or ''
+  if cs:find 'catppuccin' then
+    return source
+  end
+  return SORA_D2_HEADER .. '\n' .. source
+end
+
 return {
   -- 1. Luarocks for the 'magick' rock
   {
@@ -157,5 +196,35 @@ return {
         },
       },
     },
+    config = function(_, opts)
+      local diagram = require 'diagram'
+      diagram.setup(opts)
+
+      local d2_renderer = require 'diagram/renderers/d2'
+      if d2_renderer and not d2_renderer._sora_wrapped then
+        local orig_render = d2_renderer.render
+        d2_renderer.render = function(source, options)
+          return orig_render(d2_source_for_theme(source), options)
+        end
+        d2_renderer._sora_wrapped = true
+      end
+
+      vim.api.nvim_create_autocmd('ColorScheme', {
+        group = vim.api.nvim_create_augroup('diagram-theme-sync', { clear = true }),
+        callback = function()
+          vim.schedule(function()
+            for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+              if vim.api.nvim_buf_is_valid(bufnr) and vim.b[bufnr].diagram_active and vim.fn.bufwinid(bufnr) ~= -1 then
+                vim.api.nvim_buf_call(bufnr, function()
+                  diagram.clear()
+                  diagram.render()
+                  fold_diagrams(bufnr)
+                end)
+              end
+            end
+          end)
+        end,
+      })
+    end,
   },
 }
