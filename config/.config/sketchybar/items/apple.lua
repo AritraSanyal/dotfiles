@@ -9,8 +9,8 @@ sbar.add("item", "apple", {
 	icon = {
 		font = { size = 18.0 },
 		string = icons.apple,
-		padding_left = 0,
-		padding_right = 0,
+		padding_left = 10,
+		padding_right = 10,
 		color = colors.sora.primary,
 		align = "center",
 	},
@@ -23,7 +23,7 @@ sbar.add("item", "apple", {
 		border_color = colors.bg2,
 		border_width = 2,
 		corner_radius = 9,
-		height = 30,
+		height = 36,
 	},
 	click_script = "open -a 'System Information'",
 })
