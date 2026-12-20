@@ -1,4 +1,5 @@
 "$schema" = 'https://starship.rs/config-schema.json'
+# Base config: script/set-theme writes ~/.config/theme/starship.toml with the active palette.
 palette = "sora"
 
 format = """

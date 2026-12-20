@@ -1,0 +1,9 @@
+[active]
+name = "Active"
+fg = "#cdd6f4"
+missing = "#6c7086"
+error = "#f38ba8"
+accent = "#cba6f7"
+graph_data = "#89b4fa"
+graph_title = "#cdd6f4"
+graph_axis = "#45475a"
