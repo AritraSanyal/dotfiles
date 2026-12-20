@@ -8,6 +8,7 @@ local front_app = sbar.add("item", "front_app", {
 		drawing = true,
 		font = "sketchybar-app-font:Regular:15.0",
 		color = colors.sora.steel,
+		width = 36,
 		padding_left = 0,
 		padding_right = 0,
 		align = "center",

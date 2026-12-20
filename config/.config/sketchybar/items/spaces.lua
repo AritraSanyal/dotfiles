@@ -111,138 +111,143 @@ end
 local function update_all_spaces(focused)
 	local function apply(active)
 		active = (active or ""):gsub("%s+", "")
-		sbar.exec(
-			"aerospace list-windows --all --format '%{workspace}|%{app-name}' 2>/dev/null",
-			function(result)
-				local apps_by_ws = {}
-				local seen_by_ws = {}
-				for line in (result or ""):gmatch("[^\r\n]+") do
-					local ws, app_name = line:match("^([^|]+)|(.+)$")
-					if ws and app_name then
-						apps_by_ws[ws] = apps_by_ws[ws] or {}
-						seen_by_ws[ws] = seen_by_ws[ws] or {}
-						if not seen_by_ws[ws][app_name] then
-							seen_by_ws[ws][app_name] = true
-							apps_by_ws[ws][#apps_by_ws[ws] + 1] = app_name
-						end
-					end
-				end
-
-				for _, sid in ipairs(workspace_ids) do
-					local bg = space_bgs[sid]
-					local space = spaces[sid]
-					local app = space_apps[sid]
-					local gap = space_gaps[sid]
-					local selected = sid == active
-					local apps = apps_by_ws[sid] or {}
-					local occupied = #apps > 0
-					local collapsed = (not selected) and (not occupied)
-
-					if collapsed then
-						-- Dimmed compact chip deck (17px step with h=20 -> clean 3px overlap, no hover fan-out)
-						bg:set({ drawing = false })
-						app:set({ drawing = false })
-						gap:set({ drawing = false })
-						space:set({
-							width = 17,
-							padding_left = 0,
-							padding_right = 0,
-							icon = {
-								font = { family = settings.font.text, style = settings.font.style_map["Bold"], size = 10.0 },
-								highlight = false,
-								color = chip_icon_color,
-								padding_left = 0,
-								padding_right = 0,
-								align = "center",
-							},
-							background = {
-								drawing = true,
-								color = chip_bg,
-								border_width = 1,
-								height = 20,
-								corner_radius = 6,
-								border_color = colors.bg2,
-							},
-						})
-					elseif occupied then
-						local g1 = app_icons[apps[1]] or app_icons["default"]
-						local g2 = apps[2] and (app_icons[apps[2]] or app_icons["default"]) or nil
-						local icon_str = g2 and (g1 .. " " .. g2) or g1
-						local app_font_size = g2 and 10.0 or 12.0
-
-						bg:set({
-							drawing = true,
-							width = 40,
-							padding_left = 0,
-							padding_right = 0,
-							background = {
-								drawing = true,
-								color = colors.bar.bg,
-								border_width = 2,
-								height = 40,
-								corner_radius = 9,
-								border_color = selected and colors.highlight or colors.bg2,
-							},
-						})
-						space:set({
-							width = 0,
-							padding_left = -33,
-							padding_right = 0,
-							icon = {
-								font = { family = settings.font.text, style = settings.font.style_map["Heavy"], size = 12.0 },
-								highlight = selected,
-								color = colors.white,
-								padding_left = 0,
-								padding_right = 0,
-								align = "center",
-							},
-							background = { drawing = false },
-						})
-						app:set({
-							drawing = true,
-							width = 0,
-							padding_left = -20,
-							padding_right = 0,
-							label = {
-								string = icon_str,
-								font = "sketchybar-app-font:Regular:" .. app_font_size,
-								highlight = selected,
-								padding_left = 0,
-								padding_right = 0,
-								align = "center",
-							},
-						})
-						gap:set({ drawing = true, width = 6 })
-					else
-						-- Focused & empty: single centered highlighted pill
-						bg:set({ drawing = false })
-						app:set({ drawing = false })
-						gap:set({ drawing = true, width = 6 })
-						space:set({
-							width = 30,
-							padding_left = 0,
-							padding_right = 0,
-							icon = {
-								font = { family = settings.font.text, style = settings.font.style_map["Heavy"], size = 13.0 },
-								highlight = true,
-								color = colors.white,
-								padding_left = 0,
-								padding_right = 0,
-								align = "center",
-							},
-							background = {
-								drawing = true,
-								color = colors.bar.bg,
-								border_width = 2,
-								height = 30,
-								corner_radius = 9,
-								border_color = colors.highlight,
-							},
-						})
+		sbar.exec("aerospace list-windows --all --format '%{workspace}|%{app-name}' 2>/dev/null", function(result)
+			local apps_by_ws = {}
+			local seen_by_ws = {}
+			for line in (result or ""):gmatch("[^\r\n]+") do
+				local ws, app_name = line:match("^([^|]+)|(.+)$")
+				if ws and app_name then
+					apps_by_ws[ws] = apps_by_ws[ws] or {}
+					seen_by_ws[ws] = seen_by_ws[ws] or {}
+					if not seen_by_ws[ws][app_name] then
+						seen_by_ws[ws][app_name] = true
+						apps_by_ws[ws][#apps_by_ws[ws] + 1] = app_name
 					end
 				end
 			end
-		)
+
+			for _, sid in ipairs(workspace_ids) do
+				local bg = space_bgs[sid]
+				local space = spaces[sid]
+				local app = space_apps[sid]
+				local gap = space_gaps[sid]
+				local selected = sid == active
+				local apps = apps_by_ws[sid] or {}
+				local occupied = #apps > 0
+				local collapsed = (not selected) and not occupied
+
+				if collapsed then
+					-- Dimmed compact chip deck (17px step with h=20 -> clean 3px overlap, no hover fan-out)
+					bg:set({ drawing = false })
+					app:set({ drawing = false })
+					gap:set({ drawing = false })
+					space:set({
+						width = 36,
+						padding_left = 0,
+						padding_right = 0,
+						icon = {
+							font = { family = settings.font.text, style = settings.font.style_map["Bold"], size = 10.0 },
+							highlight = false,
+							color = chip_icon_color,
+							padding_left = 15,
+							padding_right = 0,
+							align = "center",
+						},
+						background = {
+							drawing = true,
+							color = chip_bg,
+							border_width = 1,
+							height = 20,
+							corner_radius = 6,
+							border_color = colors.bg2,
+						},
+					})
+				elseif occupied then
+					local g1 = app_icons[apps[1]] or app_icons["default"]
+					local g2 = apps[2] and (app_icons[apps[2]] or app_icons["default"]) or nil
+					local icon_str = g2 and (g1 .. " " .. g2) or g1
+					local app_font_size = g2 and 10.0 or 12.0
+
+					bg:set({
+						drawing = true,
+						width = 40,
+						padding_left = 0,
+						padding_right = 0,
+						background = {
+							drawing = true,
+							color = colors.bar.bg,
+							border_width = 2,
+							height = 40,
+							corner_radius = 9,
+							border_color = selected and colors.highlight or colors.bg2,
+						},
+					})
+					space:set({
+						width = 0,
+						padding_left = -33,
+						padding_right = 0,
+						icon = {
+							font = {
+								family = settings.font.text,
+								style = settings.font.style_map["Heavy"],
+								size = 12.0,
+							},
+							highlight = selected,
+							color = colors.white,
+							padding_left = 0,
+							padding_right = 0,
+							align = "center",
+						},
+						background = { drawing = false },
+					})
+					app:set({
+						drawing = true,
+						width = 0,
+						padding_left = -20,
+						padding_right = 0,
+						label = {
+							string = icon_str,
+							font = "sketchybar-app-font:Regular:" .. app_font_size,
+							highlight = selected,
+							padding_left = 0,
+							padding_right = 0,
+							align = "center",
+						},
+					})
+					gap:set({ drawing = true, width = 6 })
+				else
+					-- Focused & empty: single centered highlighted pill
+					bg:set({ drawing = false })
+					app:set({ drawing = false })
+					gap:set({ drawing = true, width = 6 })
+					space:set({
+						width = 36,
+						padding_left = 0,
+						padding_right = 0,
+						icon = {
+							font = {
+								family = settings.font.text,
+								style = settings.font.style_map["Heavy"],
+								size = 13.0,
+							},
+							highlight = true,
+							color = colors.white,
+							padding_left = 13.8,
+							padding_right = 0,
+							align = "center",
+						},
+						background = {
+							drawing = true,
+							color = colors.bar.bg,
+							border_width = 2,
+							height = 30,
+							corner_radius = 9,
+							border_color = colors.highlight,
+						},
+					})
+				end
+			end
+		end)
 	end
 
 	if focused and focused ~= "" then
