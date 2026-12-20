@@ -143,6 +143,11 @@ alias skre="sketchybar --reload"
 # Aerospace
 alias aerore="aerospace reload-config"
 
+# Aliases for switching themes (Sora / Catppuccin Mocha)
+alias theme-sora="$HOME/dotfiles/script/set-theme sora"
+alias theme-mocha="$HOME/dotfiles/script/set-theme mocha"
+alias theme-toggle="$HOME/dotfiles/script/toggle-theme"
+
 # Utilities
 alias update="brew update && brew upgrade && brew cleanup"
 alias ip="ifconfig | grep inet"
@@ -167,10 +172,28 @@ alias nvrc="nvim ~/.config/nvim"
 alias skrc="nvim ~/.config/sketchybar"
 
 # ======================================
-# 🧩 FZF Integration
+# 🧩 FZF & Dynamic Theme Integration
 # ======================================
 
+_BASE_FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:-}"
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+
+_THEME_CURRENT_FILE="$HOME/.config/theme/current"
+_THEME_ENV_FILE="$HOME/.config/theme/env.zsh"
+_ACTIVE_THEME=""
+
+_sync_theme_env() {
+  local desired=""
+  [[ -f "$_THEME_CURRENT_FILE" ]] && desired="$(<"$_THEME_CURRENT_FILE")"
+  if [[ -n "$desired" && "$desired" != "$_ACTIVE_THEME" && -f "$_THEME_ENV_FILE" ]]; then
+    source "$_THEME_ENV_FILE"
+    _ACTIVE_THEME="$desired"
+  fi
+}
+
+_sync_theme_env
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _sync_theme_env
 
 # ======================================
 # 🚀 Zoxide

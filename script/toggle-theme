@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CURRENT_FILE="$HOME/.config/theme/current"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+CURRENT="mocha"
+if [[ -f "$CURRENT_FILE" ]]; then
+  CURRENT="$(tr -d '[:space:]' < "$CURRENT_FILE")"
+fi
+
+if [[ "$CURRENT" == "sora" ]]; then
+  NEXT="mocha"
+else
+  NEXT="sora"
+fi
+
+exec "$SCRIPT_DIR/set-theme" "$NEXT"
