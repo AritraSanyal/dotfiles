@@ -257,3 +257,25 @@ stow aerospace config fzf git tmux zsh
 
 - Sensitive files such as SSH keys and `.env` credentials are **never tracked**.
 - Caches and local runtime states are ignored via `.gitignore`.
+
+---
+
+## License
+
+Licensed under the [Do What The Fuck You Want To Public License (WTFPL) v2](LICENSE):
+
+```text
+            DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
+                    Version 2, December 2004
+
+ Copyright (C) 2026 Aritra Sanyal
+
+ Everyone is permitted to copy and distribute verbatim or modified
+ copies of this license document, and changing it is allowed as long
+ as the name is changed.
+
+            DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
+   TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
+
+  0. You just DO WHAT THE FUCK YOU WANT TO.
+```
