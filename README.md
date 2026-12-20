@@ -14,10 +14,10 @@ Dotfiles are managed using **GNU Stow**, which creates symlinks from this reposi
 Main tools configured in this repository:
 
 - **Window Manager:** Aerospace (tiling window manager for macOS)
-- **Status Bar:** SketchyBar (custom themes, workspace & system monitors)
-- **Terminal:** Ghostty (Catppuccin Mocha theme)
+- **Status Bar:** SketchyBar (Sora / Catppuccin Mocha palettes, workspace & system monitors)
+- **Terminal:** Ghostty (Sora / Catppuccin Mocha toggle)
 - **Shell:** Zsh + Oh My Zsh
-- **Prompt:** Starship (Catppuccin Mocha palette)
+- **Prompt:** Starship (Sora / Catppuccin Mocha palettes)
 - **Editor:** Neovim (lazy.nvim, blink.cmp, conform.nvim, kickstart-based)
 - **System Monitors:** btop / htop
 - **CLI Tools:** fzf, git, eza, ripgrep, etc.
@@ -41,7 +41,8 @@ dotfiles
 │   └── ...
 ├── fzf/            # fzf shell integration (~/.fzf.zsh)
 ├── git/            # Git configuration (~/.gitconfig)
-├── script/         # Custom maintenance scripts (e.g. update_ios_simulators.sh)
+├── script/         # Custom helper scripts (set-theme, toggle-theme, update_ios_simulators.sh)
+├── tmux/           # tmux configuration (~/.tmux.conf)
 ├── zsh/            # Zsh configuration (~/.zshrc)
 └── Brewfile        # Homebrew bundle snapshot (packages, casks, fonts)
 ```
@@ -85,7 +86,7 @@ Before installing on a fresh macOS machine:
 
 3. Create symlinks with **stow**:
    ```bash
-   stow aerospace config fzf git zsh
+   stow aerospace config fzf git tmux zsh
    ```
 
 ---
@@ -137,6 +138,15 @@ To check active formatters on any file:
 
 Custom helper scripts live in [`script/`](script/):
 
+- **`script/set-theme` / `script/toggle-theme`**: Switch all configured apps
+  (Ghostty, Neovim, Starship, btop, SketchyBar colors, JankyBorders, typy, bat,
+  eza, fzf, lazygit, yazi, tmux, zsh plugins) between `sora` and `mocha`
+  (Catppuccin Mocha). Aliases:
+  ```bash
+  theme-sora
+  theme-mocha
+  theme-toggle
+  ```
 - **`script/update_ios_simulators.sh`**: Interactive CLI tool to clean up old runtime caches, remove unavailable virtual devices, and download the latest iOS platforms. Run via alias:
   ```bash
   sims
@@ -151,7 +161,7 @@ To pull updates and restow:
 ```bash
 cd ~/dotfiles
 git pull
-stow aerospace config fzf git zsh
+stow aerospace config fzf git tmux zsh
 ```
 
 ---
