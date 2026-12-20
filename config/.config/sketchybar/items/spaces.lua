@@ -2,6 +2,17 @@ local colors = require("colors")
 local settings = require("settings")
 local app_icons = require("helpers.app_icons")
 
+-- ============================================================================
+-- 1. STYLE CONFIG
+--   "numbers" -> compact centered dimmed numbers (no box, clickable)
+--   "dots"    -> compact centered subtle dots • (no box, clickable)
+--   "hide"    -> hide empty unfocused workspaces completely
+-- ============================================================================
+local EMPTY_STYLE = "hide"
+
+-- ============================================================================
+-- 2. EVENTS & WORKSPACE DISCOVERY
+-- ============================================================================
 sbar.add("event", "aerospace_workspace_change")
 
 local function list_lines(cmd)
@@ -23,19 +34,19 @@ if #workspace_ids == 0 then
 	workspace_ids = { "1", "2", "3", "4", "5", "6", "7", "8", "9" }
 end
 
+-- ============================================================================
+-- 3. ITEM REFERENCES & SHARED COLORS
+-- ============================================================================
 local spaces = {}
 local space_apps = {}
 local space_bgs = {}
 local space_gaps = {}
 
-local chip_bg = colors.with_alpha(colors.black, 0.92)
-local chip_icon_color = colors.with_alpha(colors.grey, 0.55)
+local empty_icon_color = colors.with_alpha(colors.grey, 0.55)
 
--- Verified position=left stacking formula (no brackets, no negative icon.padding_right):
--- bg  (width=40, bg.height=40, pad=0) -> spans [Y, Y+40], cursor advances to Y+40.
--- icon (width=0, pad_l=-33)           -> Y + 7  (7px inside top edge).
--- app  (width=0, pad_l=-20)           -> Y + 20 (ends Y+32, 8px inside bottom edge).
--- gap  (width=6, hidden when collapsed) -> next pill starts at Y + 46.
+-- ============================================================================
+-- 4. INITIALIZE WORKSPACE ITEMS
+-- ============================================================================
 for _, sid in ipairs(workspace_ids) do
 	local bg = sbar.add("item", "space." .. sid .. ".bg", {
 		width = 40,
@@ -60,6 +71,7 @@ for _, sid in ipairs(workspace_ids) do
 		icon = {
 			font = { family = settings.font.text, style = settings.font.style_map["Heavy"], size = 12.0 },
 			string = sid,
+			width = 40,
 			padding_left = 0,
 			padding_right = 0,
 			color = colors.white,
@@ -80,6 +92,7 @@ for _, sid in ipairs(workspace_ids) do
 			font = "sketchybar-app-font:Regular:12.0",
 			color = colors.white,
 			highlight_color = colors.sora.primary,
+			width = 40,
 			padding_left = 0,
 			padding_right = 0,
 			align = "center",
@@ -108,9 +121,13 @@ for _, sid in ipairs(workspace_ids) do
 	end
 end
 
+-- ============================================================================
+-- 5. WORKSPACE STATE & LAYOUT UPDATER
+-- ============================================================================
 local function update_all_spaces(focused)
 	local function apply(active)
 		active = (active or ""):gsub("%s+", "")
+
 		sbar.exec("aerospace list-windows --all --format '%{workspace}|%{app-name}' 2>/dev/null", function(result)
 			local apps_by_ws = {}
 			local seen_by_ws = {}
@@ -137,32 +154,39 @@ local function update_all_spaces(focused)
 				local collapsed = (not selected) and not occupied
 
 				if collapsed then
-					-- Dimmed compact chip deck (17px step with h=20 -> clean 3px overlap, no hover fan-out)
+					-- STATE A: Empty & unfocused (no trailing gap so top/bottom spacing stays even)
 					bg:set({ drawing = false })
 					app:set({ drawing = false })
 					gap:set({ drawing = false })
-					space:set({
-						width = 36,
-						padding_left = 0,
-						padding_right = 0,
-						icon = {
-							font = { family = settings.font.text, style = settings.font.style_map["Bold"], size = 10.0 },
-							highlight = false,
-							color = chip_icon_color,
-							padding_left = 15,
-							padding_right = 0,
-							align = "center",
-						},
-						background = {
+
+					if EMPTY_STYLE == "hide" then
+						space:set({ drawing = false })
+					else
+						local is_dots = EMPTY_STYLE == "dots"
+						space:set({
 							drawing = true,
-							color = chip_bg,
-							border_width = 1,
-							height = 20,
-							corner_radius = 6,
-							border_color = colors.bg2,
-						},
-					})
+							width = is_dots and 14 or 18,
+							padding_left = 0,
+							padding_right = 0,
+							icon = {
+								string = is_dots and "•" or sid,
+								font = {
+									family = settings.font.text,
+									style = settings.font.style_map["Bold"],
+									size = is_dots and 13.0 or 11.0,
+								},
+								highlight = false,
+								color = empty_icon_color,
+								width = 40,
+								padding_left = 0,
+								padding_right = 0,
+								align = "center",
+							},
+							background = { drawing = false },
+						})
+					end
 				elseif occupied then
+					-- STATE B: Occupied (workspace number + up to 2 centered app icons)
 					local g1 = app_icons[apps[1]] or app_icons["default"]
 					local g2 = apps[2] and (app_icons[apps[2]] or app_icons["default"]) or nil
 					local icon_str = g2 and (g1 .. " " .. g2) or g1
@@ -183,10 +207,12 @@ local function update_all_spaces(focused)
 						},
 					})
 					space:set({
+						drawing = true,
 						width = 0,
 						padding_left = -33,
 						padding_right = 0,
 						icon = {
+							string = sid,
 							font = {
 								family = settings.font.text,
 								style = settings.font.style_map["Heavy"],
@@ -194,6 +220,7 @@ local function update_all_spaces(focused)
 							},
 							highlight = selected,
 							color = colors.white,
+							width = 40,
 							padding_left = 0,
 							padding_right = 0,
 							align = "center",
@@ -209,6 +236,7 @@ local function update_all_spaces(focused)
 							string = icon_str,
 							font = "sketchybar-app-font:Regular:" .. app_font_size,
 							highlight = selected,
+							width = 40,
 							padding_left = 0,
 							padding_right = 0,
 							align = "center",
@@ -216,23 +244,25 @@ local function update_all_spaces(focused)
 					})
 					gap:set({ drawing = true, width = 6 })
 				else
-					-- Focused & empty: single centered highlighted pill
+					-- STATE C: Focused & empty (full 40x40 highlighted pill)
 					bg:set({ drawing = false })
 					app:set({ drawing = false })
-					gap:set({ drawing = true, width = 6 })
 					space:set({
-						width = 36,
+						drawing = true,
+						width = 40,
 						padding_left = 0,
 						padding_right = 0,
 						icon = {
+							string = sid,
 							font = {
 								family = settings.font.text,
 								style = settings.font.style_map["Heavy"],
-								size = 13.0,
+								size = 14.0,
 							},
 							highlight = true,
 							color = colors.white,
-							padding_left = 13.8,
+							width = 40,
+							padding_left = 0,
 							padding_right = 0,
 							align = "center",
 						},
@@ -240,11 +270,12 @@ local function update_all_spaces(focused)
 							drawing = true,
 							color = colors.bar.bg,
 							border_width = 2,
-							height = 30,
+							height = 40,
 							corner_radius = 9,
 							border_color = colors.highlight,
 						},
 					})
+					gap:set({ drawing = true, width = 6 })
 				end
 			end
 		end)
@@ -257,6 +288,9 @@ local function update_all_spaces(focused)
 	end
 end
 
+-- ============================================================================
+-- 6. EVENT SUBSCRIPTIONS & INITIAL RENDER
+-- ============================================================================
 local space_observer = sbar.add("item", "space_observer", {
 	drawing = false,
 	updates = true,
