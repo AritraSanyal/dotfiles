@@ -2,7 +2,7 @@
 font-size = 20
 
 background-opacity = 1
-theme = Catppuccin Mocha
+config-file = ?~/.config/theme/ghostty.conf
 
 
 macos-titlebar-style = hidden
