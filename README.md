@@ -85,6 +85,7 @@ Before installing on a fresh macOS machine:
    ```
 
 3. Create symlinks with **stow**:
+
    ```bash
    stow aerospace config fzf git tmux zsh
    ```
