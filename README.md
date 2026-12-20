@@ -13,14 +13,15 @@ Dotfiles are managed using **GNU Stow**, which creates symlinks from this reposi
 
 Main tools configured in this repository:
 
-- **Window Manager:** Aerospace (tiling window manager for macOS)
+- **Window Manager:** Aerospace + JankyBorders (tiling WM & rounded gradient borders)
 - **Status Bar:** SketchyBar (Sora / Catppuccin Mocha palettes, workspace & system monitors)
-- **Terminal:** Ghostty (Sora / Catppuccin Mocha toggle)
+- **Terminal:** Ghostty (Sora / Catppuccin Mocha live toggle)
 - **Shell:** Zsh + Oh My Zsh
 - **Prompt:** Starship (Sora / Catppuccin Mocha palettes)
-- **Editor:** Neovim (lazy.nvim, blink.cmp, conform.nvim, kickstart-based)
+- **Editor:** Neovim (lazy.nvim, blink.cmp, conform.nvim, Sora / Mocha + dynamic D2 diagrams)
+- **Multiplexer:** tmux (TPM + Sora / Catppuccin Mocha)
 - **System Monitors:** btop / htop
-- **CLI Tools:** fzf, git, eza, ripgrep, etc.
+- **CLI Tools:** fzf, bat, eza, lazygit, yazi, typy, git, ripgrep, etc.
 - **Languages & SDKs:** Flutter/Dart, Rust, Swift, Python, Java
 
 ---
@@ -33,11 +34,18 @@ Each folder represents a package managed by **GNU Stow**:
 dotfiles
 ├── aerospace/      # Aerospace window manager config (~/.aerospace.toml)
 ├── config/         # XDG ~/.config directory
-│   ├── btop/       # btop system monitor
-│   ├── ghostty/    # Ghostty terminal config
-│   ├── nvim/       # Neovim configuration
+│   ├── bat/        # bat syntax themes (Sora .tmTheme)
+│   ├── borders/    # JankyBorders gradient config (bordersrc)
+│   ├── btop/       # btop system monitor & themes
+│   ├── ghostty/    # Ghostty terminal config & Sora theme
+│   ├── lazygit/    # lazygit Sora / Mocha themes
+│   ├── nvim/       # Neovim configuration & D2 diagram theming
 │   ├── sketchybar/ # SketchyBar status bar & plugins
-│   ├── starship/   # Starship prompt configuration
+│   ├── starship.toml # Starship base prompt configuration
+│   ├── theme/      # Shared shell theme snippets (fzf, eza, zsh)
+│   ├── tmux/       # Sora tmux theme config
+│   ├── typy/       # typy typing test config & Sora / Mocha themes
+│   ├── yazi/       # yazi Sora / Mocha themes
 │   └── ...
 ├── fzf/            # fzf shell integration (~/.fzf.zsh)
 ├── git/            # Git configuration (~/.gitconfig)
@@ -90,6 +98,91 @@ Before installing on a fresh macOS machine:
    stow aerospace config fzf git tmux zsh
    ```
 
+4. Run the one-time theme setup:
+
+   ```bash
+   # Build bat theme cache so the custom Sora theme is recognized
+   bat cache --build
+
+   # Point macOS lazygit's default config path to ~/.config/lazygit/config.yml
+   mkdir -p "$HOME/Library/Application Support/lazygit"
+   ln -sfn "$HOME/.config/lazygit/config.yml" "$HOME/Library/Application Support/lazygit/config.yml"
+
+   # Generate initial runtime theme files & symlinks (defaults to Sora)
+   ~/dotfiles/script/set-theme sora
+   ```
+
+   > **Note:** On the first run of `set-theme` while Ghostty is open, macOS
+   > may ask for Automation permission so `osascript` can invoke Ghostty's
+   > native `reload_config` action. No System Events / Accessibility access is
+   > required. If permission is denied, press `Cmd+Shift+,` in Ghostty.
+
+---
+
+## Theme Switching (Sora / Catppuccin Mocha)
+
+A single command toggles the entire environment between **Sora** and
+**Catppuccin Mocha** (`mocha`):
+
+```bash
+theme-toggle   # flip between sora and mocha
+theme-sora     # switch to Sora
+theme-mocha    # switch to Catppuccin Mocha
+```
+
+Direct script paths (if aliases aren't loaded yet):
+
+```bash
+~/dotfiles/script/toggle-theme
+~/dotfiles/script/set-theme sora
+~/dotfiles/script/set-theme mocha
+```
+
+### What Switches
+
+| Tool | Mechanism | Notes |
+| :--- | :--- | :--- |
+| **Ghostty** | `~/.config/theme/ghostty.conf` | Optional `config-file` include; live-reloaded via Ghostty's native AppleScript `reload_config`. |
+| **Neovim** | Reads `~/.config/theme/current` | Live-updates open instances via server sockets; syncs `NotifyBackground` and re-renders active D2 diagrams (`diagram.nvim`). |
+| **D2 diagrams** | `code_to_diagram.lua` wrapper | Prepends Sora `theme-overrides` under Sora (native theme `200` Dark Mauve = Mocha) with separate per-theme PNG caches. |
+| **Starship** | `~/.config/theme/starship.toml` | Generated from `config/.config/starship.toml`; exported as `STARSHIP_CONFIG`. |
+| **btop** | `btop/themes/active.theme` symlink | `btop.conf` stays `color_theme = "active"` with `save_config_on_exit = false`. |
+| **typy** | `typy/theme.toml` symlink | `config.toml` stays `theme = "Active"`; both theme files define `[active]`. |
+| **SketchyBar** | `globals.sh` reads `current` | Reloaded via `sketchybar --reload` (and `sketchybar_top` if running). Toggle icon is intentionally untouched for now. |
+| **JankyBorders** | `bordersrc` + live CLI update | Rounded `4.0` gradient border (`#80c8e0 → #5ca8c8` for Sora, `#cba6f7 → #89b4fa` for Mocha). Alternates are commented in `bordersrc`. |
+| **bat** | `BAT_THEME` in `env.zsh` | Uses `sora` (lowercase) or built-in `Catppuccin Mocha`. |
+| **fzf / eza / zsh** | Sourced from `env.zsh` | `precmd` hook auto-refreshes open shells on the next prompt when `current` changes. |
+| **lazygit** | `config.yml` symlink + `LG_CONFIG_FILE` | Borders/selection come from `gui.theme`; background & diff ANSI colors follow Ghostty. |
+| **yazi** | `yazi/theme.toml` symlink | Swaps between `themes/sora.toml` and `themes/mocha.toml`. |
+| **tmux** | `tmux/.tmux.conf` conditional | Applied after `tpm` so Sora overrides `catppuccin/tmux`; reloaded if a tmux server is running. |
+
+### Keeping `git status` Clean
+
+Real config files stay tracked in git and are **never modified** when toggling.
+Only generated runtime files and active symlinks are ignored in `.gitignore`:
+
+- `config/.config/theme/current`
+- `config/.config/theme/env.zsh`
+- `config/.config/theme/ghostty.conf`
+- `config/.config/theme/starship.toml`
+- `config/.config/btop/themes/active.theme`
+- `config/.config/typy/theme.toml`
+- `config/.config/yazi/theme.toml`
+- `config/.config/lazygit/config.yml`
+
+### Tips & Gotchas
+
+- **After editing `config/.config/starship.toml`:** re-run `theme-sora` or
+  `theme-mocha` so `~/.config/theme/starship.toml` is regenerated.
+- **In already-open shells:** run `src` after pulling new aliases/hooks; once
+  loaded, theme env vars (`fzf`, `eza`, `bat`, `STARSHIP_CONFIG`, zsh
+  highlighting) refresh automatically on the next prompt.
+- **btop custom edits:** `save_config_on_exit = false` prevents btop from
+  overwriting `color_theme = "active"` on exit.
+- **D2 cache reset:** use the `rmd` alias (`~/.cache/nvim/diagram-cache/d2/*`)
+  if you ever want to clear cached diagram PNGs.
+- **Reloading SketchyBar / AeroSpace:** `skre` and `aerore`.
+
 ---
 
 ## Homebrew Packages (`Brewfile`)
@@ -139,15 +232,7 @@ To check active formatters on any file:
 
 Custom helper scripts live in [`script/`](script/):
 
-- **`script/set-theme` / `script/toggle-theme`**: Switch all configured apps
-  (Ghostty, Neovim, Starship, btop, SketchyBar colors, JankyBorders, typy, bat,
-  eza, fzf, lazygit, yazi, tmux, zsh plugins) between `sora` and `mocha`
-  (Catppuccin Mocha). Aliases:
-  ```bash
-  theme-sora
-  theme-mocha
-  theme-toggle
-  ```
+- **`script/set-theme` / `script/toggle-theme`**: Switch all configured apps between `sora` and `mocha`. See [Theme Switching](#theme-switching-sora--catppuccin-mocha) above.
 - **`script/update_ios_simulators.sh`**: Interactive CLI tool to clean up old runtime caches, remove unavailable virtual devices, and download the latest iOS platforms. Run via alias:
   ```bash
   sims
@@ -157,12 +242,13 @@ Custom helper scripts live in [`script/`](script/):
 
 ## Updating Dotfiles
 
-To pull updates and restow:
+To pull updates, restow, and refresh generated theme files:
 
 ```bash
 cd ~/dotfiles
 git pull
 stow aerospace config fzf git tmux zsh
+~/dotfiles/script/set-theme "$(cat ~/.config/theme/current 2>/dev/null || echo sora)"
 ```
 
 ---
