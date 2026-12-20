@@ -2,41 +2,54 @@ local colors = require("colors")
 local icons = require("icons")
 local settings = require("settings")
 
-local volume = sbar.add("item", "widgets.volume", {
+local volume_label = sbar.add("item", "widgets.volume.label", {
+	position = "right",
+	icon = { drawing = false },
+	label = {
+		string = "--%",
+		color = colors.white,
+		font = {
+			family = settings.font.numbers,
+			style = settings.font.style_map["Bold"],
+			size = 9.0,
+		},
+		align = "center",
+		padding_left = 0,
+		padding_right = 0,
+	},
+	padding_left = 0,
+	padding_right = 4,
+	background = { drawing = false },
+})
+
+local volume_icon = sbar.add("item", "widgets.volume.icon", {
 	position = "right",
 	icon = {
 		string = icons.volume._100,
 		color = colors.grey,
-		padding_left = 8,
 		font = {
 			style = settings.font.style_map["Regular"],
-			size = 14.0,
+			size = 13.0,
 		},
+		align = "center",
+		padding_left = 0,
+		padding_right = 0,
 	},
-	label = {
-		string = "--%",
-		color = colors.white,
-		padding_right = 8,
-		font = {
-			family = settings.font.numbers,
-			style = settings.font.style_map["Bold"],
-			size = 12.0,
-		},
-	},
-	padding_left = 1,
-	padding_right = 1,
-	background = {
-		color = colors.bar.bg,
-		border_width = 2,
-	},
+	label = { drawing = false },
+	padding_left = 4,
+	padding_right = 0,
+	background = { drawing = false },
 })
 
--- Double border matching clock & calendar pills
-sbar.add("bracket", "widgets.volume.bracket", { volume.name }, {
+sbar.add("bracket", "widgets.volume.bracket", {
+	volume_icon.name,
+	volume_label.name,
+}, {
 	background = {
-		color = colors.transparent,
-		height = 26,
+		color = colors.bar.bg,
 		border_color = colors.bg2,
+		border_width = 2,
+		corner_radius = 9,
 	},
 })
 
@@ -61,25 +74,28 @@ local function apply_volume(raw)
 		icon = icons.volume._10
 	end
 	local lead = vol < 10 and "0" or ""
-	volume:set({
-		icon = { string = icon },
-		label = { string = lead .. vol .. "%" },
-	})
+	volume_icon:set({ icon = { string = icon } })
+	volume_label:set({ label = { string = lead .. vol .. "%" } })
 end
 
-volume:subscribe("volume_change", function(env)
+volume_icon:subscribe("volume_change", function(env)
 	apply_volume(env.INFO)
 end)
 
-volume:subscribe({ "forced", "system_woke" }, function()
+volume_icon:subscribe({ "forced", "system_woke" }, function()
 	sbar.exec("osascript -e 'output volume of (get volume settings)'", apply_volume)
 end)
 
-volume:subscribe("mouse.clicked", function()
+local function open_sound()
 	sbar.exec("open 'x-apple.systempreferences:com.apple.preference.sound'")
-end)
+end
 
-volume:subscribe("mouse.scrolled", function(env)
+local function scroll_volume(env)
 	local delta = env.SCROLL_DELTA
 	sbar.exec('osascript -e "set volume output volume (output volume of (get volume settings) + ' .. delta .. ')"')
-end)
+end
+
+for _, item in ipairs({ volume_icon, volume_label }) do
+	item:subscribe("mouse.clicked", open_sound)
+	item:subscribe("mouse.scrolled", scroll_volume)
+end

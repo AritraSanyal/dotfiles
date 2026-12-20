@@ -1,29 +1,30 @@
 local colors = require("colors")
 local icons = require("icons")
 
--- Padding item required because of bracket
-sbar.add("item", { width = 5 })
+-- Top spacing
+sbar.add("item", { width = 4 })
 
 local apple = sbar.add("item", "apple", {
 	icon = {
-		font = { size = 19.0 },
+		font = { size = 18.0 },
 		string = icons.apple,
-		padding_right = 14,
-		padding_left = 8,
+		padding_left = 0,
+		padding_right = 0,
 		color = colors.sora.primary,
+		align = "center",
 	},
 	label = { drawing = false },
-	padding_left = 1,
-	padding_right = 1,
+	padding_left = 4,
+	padding_right = 4,
+	background = {
+		color = colors.bar.bg,
+		border_color = colors.bg2,
+		border_width = 2,
+		corner_radius = 9,
+		height = 28,
+	},
 	click_script = "open -a 'System Information'",
 })
 
--- Match upstream bracket spacing
-sbar.add("bracket", { apple.name }, {
-	background = {
-		height = 30,
-	},
-})
-
--- Padding item required because of bracket
-sbar.add("item", { width = 7 })
+-- Spacing below apple pill
+sbar.add("item", { width = 6 })

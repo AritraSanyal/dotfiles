@@ -1,32 +1,32 @@
 local settings = require("settings")
 local colors = require("colors")
 
--- Equivalent to the --default domain
+-- Equivalent to the --default domain (tuned for 40px vertical left bar)
 sbar.default({
 	updates = "when_shown",
 	icon = {
 		font = {
 			family = settings.font.text,
 			style = settings.font.style_map["Bold"],
-			size = 14.0,
+			size = 13.0,
 		},
 		color = colors.white,
-		padding_left = settings.paddings,
-		padding_right = settings.paddings,
+		padding_left = 0,
+		padding_right = 0,
 		background = { image = { corner_radius = 9 } },
 	},
 	label = {
 		font = {
 			family = settings.font.text,
 			style = settings.font.style_map["Bold"],
-			size = 13.0,
+			size = 11.0,
 		},
 		color = colors.sora.primary,
-		padding_left = settings.paddings,
-		padding_right = settings.paddings,
+		padding_left = 0,
+		padding_right = 0,
 	},
 	background = {
-		height = 28,
+		height = 24,
 		corner_radius = 9,
 		border_width = 2,
 		border_color = colors.bg2,
@@ -46,8 +46,8 @@ sbar.default({
 		},
 		blur_radius = 50,
 	},
-	padding_left = 5,
-	padding_right = 5,
+	padding_left = 2,
+	padding_right = 2,
 	scroll_texts = true,
 	sticky = "on",
 })

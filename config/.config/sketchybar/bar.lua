@@ -1,18 +1,17 @@
 local colors = require("colors")
 
--- Transparent floating outer bar matching aejkatappaja/dotfiles
+-- Transparent floating outer bar in vertical left orientation (aejkatappaja pill style)
 sbar.bar({
-	position = "top",
+	position = "left",
 	topmost = "window",
-	height = 40,
+	height = 40, -- width in vertical mode
 	color = colors.transparent,
 	padding_right = 0,
 	padding_left = 0,
 	corner_radius = 9,
-	-- Bar margin (5) + item padding_left (5) = 10, flush with AeroSpace outer.left/right (10)
-	margin = 5,
+	margin = 10, -- top/bottom inset in vertical mode
 	sticky = "on",
-	y_offset = 10,
+	y_offset = 10, -- left screen edge gap (bar spans x = 10..50)
 	shadow = true,
 	blur_radius = 0,
 })
