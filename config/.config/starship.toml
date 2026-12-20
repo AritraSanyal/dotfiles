@@ -1,4 +1,5 @@
 "$schema" = 'https://starship.rs/config-schema.json'
+palette = "sora"
 
 format = """
 $username\
@@ -12,21 +13,39 @@ $line_break\
 $python\
 $character"""
 
+[palettes.sora]
+directory = "#80c8e0" # Cyan
+char_ok = "#90c8a0"   # Sage
+char_err = "#c46c78"  # Error
+char_vim = "#b0a0d8"  # Purple
+branch = "#b0a0d8"    # Purple
+status = "#d0909c"    # Rose
+duration = "#d4b878"  # Gold
+
+[palettes.catppuccin_mocha]
+directory = "#cba6f7" # Mauve
+char_ok = "#74c7ec"   # Sapphire
+char_err = "#f38ba8"  # Red
+char_vim = "#a6e3a1"  # Green
+branch = "#7f849c"    # Overlay 1
+status = "#fab387"    # Peach
+duration = "#f9e2af"  # Yellow
+
 [directory]
-style = "bold #cba6f7" # Mauve
+style = "bold directory"
 
 [character]
-success_symbol = "[❯](bold #74c7ec)" # Sapphire
-error_symbol = "[❯](bold #f38ba8)" # Red
-vimcmd_symbol = "[❮](bold #a6e3a1)" # Green
+success_symbol = "[❯](bold char_ok)"
+error_symbol = "[❯](bold char_err)"
+vimcmd_symbol = "[❮](bold char_vim)"
 
 [git_branch]
 format = "[$branch]($style)"
-style = "#7f849c" # Overlay 1
+style = "branch"
 
 [git_status]
 format = "[$all_status$ahead_behind]($style) "
-style = "#fab387" # Peach
+style = "status"
 conflicted = "="
 untracked = "?"
 modified = "*"
@@ -41,7 +60,7 @@ style = "bright-black"
 
 [cmd_duration]
 format = "[$duration]($style) "
-style = "#f9e2af" # Yellow
+style = "duration"
 
 [jj_bookmark]
 format = "[$bookmark(@$remote)$diverged( \\(+$overflow_count others\\))]($style)"
