@@ -147,6 +147,7 @@ alias aerore="aerospace reload-config"
 alias theme-sora="$HOME/dotfiles/script/set-theme sora"
 alias theme-mocha="$HOME/dotfiles/script/set-theme mocha"
 alias theme-toggle="$HOME/dotfiles/script/toggle-theme"
+alias tt="$HOME/dotfiles/script/toggle-theme"
 
 # Utilities
 alias update="brew update && brew upgrade && brew cleanup"
