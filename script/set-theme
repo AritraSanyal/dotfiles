@@ -20,7 +20,7 @@ case "$THEME" in
     STARSHIP_PALETTE="sora"
     BTOP_THEME="sora"
     TYPY_THEME="Sora"
-    BAT_THEME="Sora"
+    BAT_THEME="sora"
     NVIM_SCHEME="sora"
     BORDER_ACTIVE="gradient(top_left=0xff80c8e0,bottom_right=0xff5ca8c8)"
     BORDER_INACTIVE="0xff364050"
