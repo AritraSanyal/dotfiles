@@ -10,7 +10,7 @@ if [[ "$THEME" == "mocha" ]]; then
   # Catppuccin Mocha: Mauve -> Blue rounded gradient
   options=(
     style=round
-    width=4.0
+    width=6.0
     hidpi=on
     active_color="gradient(top_left=0xffcba6f7,bottom_right=0xff89b4fa)"
     inactive_color="0xff45475a"
@@ -21,9 +21,10 @@ else
   # Alt: active_color="glow(0xff80c8e0)"
   options=(
     style=round
-    width=4.0
+    width=6.0
     hidpi=on
-    active_color="gradient(top_left=0xff80c8e0,bottom_right=0xff5ca8c8)"
+    # active_color="gradient(top_left=0xff80c8e0,bottom_right=0xff5ca8c8)"
+    active_color="0xff80c8e0"
     inactive_color="0xff364050"
   )
 fi
