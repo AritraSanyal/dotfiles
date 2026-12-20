@@ -2,52 +2,54 @@
 
 export PLUGIN_DIR="$HOME/.config/sketchybar/plugins"
 
-# Theme persistence file
-THEME_FILE="$HOME/.config/sketchybar/.theme"
+# Theme persistence file (shared with script/set-theme)
+THEME_FILE="$HOME/.config/theme/current"
 
 # Default theme if none exists
-[[ -f "$THEME_FILE" ]] || echo "transparent" > "$THEME_FILE"
-
-export OX_THEME=$(cat "$THEME_FILE")
-
-# -----------------------------
-# Transparent theme (glass)
-# -----------------------------
-export OX_BG_TRANSPARENT="0xaa16181a"
-export OX_FG_TRANSPARENT="0xffe0e0e0"
-export OX_DIM_TRANSPARENT="0xff7b8496"
-export OX_MG_TRANSPARENT="0xffff5ef1"
-export OX_ORG_TRANSPARENT="0xff5ef1ff"
-export OX_BORDER_TRANSPARENT="0xff3a3a3c"
+if [[ -f "$THEME_FILE" ]]; then
+  export OX_THEME="$(tr -d '[:space:]' < "$THEME_FILE")"
+else
+  export OX_THEME="sora"
+fi
 
 # -----------------------------
-# Dark theme (solid black)
+# Sora theme
 # -----------------------------
-export OX_BG_DARK="0xff000000"
-export OX_FG_DARK="0xffe0e0e0"
-export OX_DIM_DARK="0xff7b8496"
-export OX_MG_DARK="0xffff5ef1"
-export OX_ORG_DARK="0xff5ef1ff"
-export OX_BORDER_DARK="0xff3a3a3c"
+export OX_BG_SORA="0xff0e1018"
+export OX_FG_SORA="0xffc8d0e0"
+export OX_DIM_SORA="0xff586478"
+export OX_MG_SORA="0xff80c8e0"
+export OX_ORG_SORA="0xffb0a0d8"
+export OX_BORDER_SORA="0xff364050"
+
+# -----------------------------
+# Catppuccin Mocha theme
+# -----------------------------
+export OX_BG_MOCHA="0xff1e1e2e"
+export OX_FG_MOCHA="0xffcdd6f4"
+export OX_DIM_MOCHA="0xff7f849c"
+export OX_MG_MOCHA="0xffcba6f7"
+export OX_ORG_MOCHA="0xff74c7ec"
+export OX_BORDER_MOCHA="0xff45475a"
 
 # -----------------------------
 # Apply selected theme
 # -----------------------------
-if [[ "$OX_THEME" == "dark" ]]; then
-  export OX_BG="$OX_BG_DARK"
-  export OX_FG="$OX_FG_DARK"
-  export OX_DIM="$OX_DIM_DARK"
-  export OX_MG="$OX_MG_DARK"
-  export OX_ORG="$OX_ORG_DARK"
-  export OX_BORDER="$OX_BORDER_DARK"
+if [[ "$OX_THEME" == "mocha" ]]; then
+  export OX_BG="$OX_BG_MOCHA"
+  export OX_FG="$OX_FG_MOCHA"
+  export OX_DIM="$OX_DIM_MOCHA"
+  export OX_MG="$OX_MG_MOCHA"
+  export OX_ORG="$OX_ORG_MOCHA"
+  export OX_BORDER="$OX_BORDER_MOCHA"
 else
-  export OX_THEME="transparent"
-  export OX_BG="$OX_BG_TRANSPARENT"
-  export OX_FG="$OX_FG_TRANSPARENT"
-  export OX_DIM="$OX_DIM_TRANSPARENT"
-  export OX_MG="$OX_MG_TRANSPARENT"
-  export OX_ORG="$OX_ORG_TRANSPARENT"
-  export OX_BORDER="$OX_BORDER_TRANSPARENT"
+  export OX_THEME="sora"
+  export OX_BG="$OX_BG_SORA"
+  export OX_FG="$OX_FG_SORA"
+  export OX_DIM="$OX_DIM_SORA"
+  export OX_MG="$OX_MG_SORA"
+  export OX_ORG="$OX_ORG_SORA"
+  export OX_BORDER="$OX_BORDER_SORA"
 fi
 
 # -----------------------------
