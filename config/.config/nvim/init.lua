@@ -379,12 +379,23 @@ require('lazy').setup {
   --   end,
   -- },
 
-  -- catpuchin
+  -- theme helper (reads shared theme state from ~/.config/theme/current)
+  -- catppuccin (mocha) & sora dual-theme setup
   {
     'catppuccin/nvim',
     name = 'catppuccin',
     priority = 1000,
     config = function()
+      local function read_theme()
+        local f = io.open(vim.fn.expand '~/.config/theme/current', 'r')
+        if not f then
+          return 'sora'
+        end
+        local name = (f:read '*l' or ''):gsub('%s+', '')
+        f:close()
+        return name == 'mocha' and 'mocha' or 'sora'
+      end
+
       require('catppuccin').setup {
         flavour = 'auto', -- latte, frappe, macchiato, mocha
         background = { -- :h background
@@ -465,7 +476,38 @@ require('lazy').setup {
       }
 
       -- setup must be called before loading
-      vim.cmd.colorscheme 'catppuccin-nvim'
+      if read_theme() == 'mocha' then
+        vim.cmd.colorscheme 'catppuccin-nvim'
+      end
+    end,
+  },
+
+  -- sora colorscheme
+  {
+    'Aejkatappaja/sora',
+    name = 'sora',
+    lazy = false,
+    priority = 1000,
+    config = function()
+      local function read_theme()
+        local f = io.open(vim.fn.expand '~/.config/theme/current', 'r')
+        if not f then
+          return 'sora'
+        end
+        local name = (f:read '*l' or ''):gsub('%s+', '')
+        f:close()
+        return name == 'mocha' and 'mocha' or 'sora'
+      end
+
+      require('sora').setup {
+        transparent = false,
+        italic = true,
+        italic_comments = true,
+      }
+
+      if read_theme() == 'sora' then
+        vim.cmd.colorscheme 'sora'
+      end
     end,
   },
 
