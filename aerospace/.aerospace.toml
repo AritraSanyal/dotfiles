@@ -59,14 +59,14 @@ preset = 'qwerty'
 
 
 # -----------------------------
-# Window Gaps (aligned to horizontal floating top SketchyBar: h=40 + y_offset=10 + 6px gap)
+# Window Gaps (aligned to vertical floating left SketchyBar: w=40 + y_offset=10 + 6px gap)
 # -----------------------------
 [gaps]
 inner.horizontal = 5
 inner.vertical = 5
-outer.left = 10
+outer.left = 56
 outer.bottom = 10
-outer.top = 56
+outer.top = 10
 outer.right = 10
 
 
