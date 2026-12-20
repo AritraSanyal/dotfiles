@@ -1,0 +1,58 @@
+# Catppuccin Mocha theme for Yazi
+
+[mgr]
+cwd = { fg = "#94e2d5" }
+find_keyword = { fg = "#f9e2af", bold = true }
+find_position = { fg = "#f5c2e7", bg = "reset", italic = true }
+symlink_target = { fg = "#6c7086", italic = true }
+marker_copied = { fg = "#a6e3a1", bg = "#a6e3a1" }
+marker_cut = { fg = "#f38ba8", bg = "#f38ba8" }
+marker_marked = { fg = "#94e2d5", bg = "#94e2d5" }
+marker_selected = { fg = "#f9e2af", bg = "#f9e2af" }
+count_copied = { fg = "#1e1e2e", bg = "#a6e3a1" }
+count_cut = { fg = "#1e1e2e", bg = "#f38ba8" }
+count_selected = { fg = "#1e1e2e", bg = "#f9e2af" }
+border_style = { fg = "#7f849c" }
+
+[tabs]
+active = { fg = "#1e1e2e", bg = "#89b4fa", bold = true }
+inactive = { fg = "#89b4fa", bg = "#313244" }
+
+[mode]
+normal_main = { fg = "#1e1e2e", bg = "#89b4fa", bold = true }
+normal_alt = { fg = "#89b4fa", bg = "#313244" }
+select_main = { fg = "#1e1e2e", bg = "#a6e3a1", bold = true }
+select_alt = { fg = "#a6e3a1", bg = "#313244" }
+unset_main = { fg = "#1e1e2e", bg = "#f2cdcd", bold = true }
+unset_alt = { fg = "#f2cdcd", bg = "#313244" }
+
+[indicator]
+parent = { bg = "#181825" }
+current = { bg = "#313244" }
+preview = { bg = "#181825" }
+
+[status]
+overall = { fg = "#cdd6f4", bg = "#181825" }
+perm_sep = { fg = "#7f849c" }
+perm_type = { fg = "#89b4fa" }
+perm_read = { fg = "#f9e2af" }
+perm_write = { fg = "#f38ba8" }
+perm_exec = { fg = "#a6e3a1" }
+progress_label = { fg = "#cdd6f4", bold = true }
+progress_normal = { fg = "#89b4fa", bg = "#45475a" }
+progress_error = { fg = "#f38ba8", bg = "#45475a" }
+
+[which]
+mask = { bg = "#181825" }
+cand = { fg = "#94e2d5" }
+rest = { fg = "#9399b2" }
+desc = { fg = "#f5c2e7" }
+separator_style = { fg = "#585b70" }
+
+[confirm]
+border = { fg = "#89b4fa" }
+title = { fg = "#89b4fa" }
+body = { fg = "#cdd6f4" }
+list = { fg = "#a6adc8" }
+btn_yes = { fg = "#1e1e2e", bg = "#89b4fa", bold = true }
+btn_no = { fg = "#a6adc8" }
