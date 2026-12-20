@@ -97,7 +97,7 @@ if [[ -f "$LAZYGIT_DIR/themes/${THEME}.yml" ]]; then
 fi
 
 # 6. Live-update JankyBorders (updates running instance in place)
-if command -v borders >/dev/null 2>&1 && pgrep -x borders >/dev/null 2>&1 && [[ -x "$HOME/.config/borders/bordersrc"]]; then
+if command -v borders >/dev/null 2>&1 && pgrep -x borders >/dev/null 2>&1 && [[ -x "$HOME/.config/borders/bordersrc" ]]; then
   "$HOME/.config/borders/bordersrc" >/dev/null 2>&1 || true
 fi
 
