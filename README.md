@@ -140,21 +140,21 @@ Direct script paths (if aliases aren't loaded yet):
 
 ### What Switches
 
-| Tool | Mechanism | Notes |
-| :--- | :--- | :--- |
-| **Ghostty** | `~/.config/theme/ghostty.conf` | Optional `config-file` include; live-reloaded via Ghostty's native AppleScript `reload_config`. |
-| **Neovim** | Reads `~/.config/theme/current` | Live-updates open instances via server sockets; syncs `NotifyBackground` and re-renders active D2 diagrams (`diagram.nvim`). |
-| **D2 diagrams** | `code_to_diagram.lua` wrapper | Prepends Sora `theme-overrides` under Sora (native theme `200` Dark Mauve = Mocha) with separate per-theme PNG caches. |
-| **Starship** | `~/.config/theme/starship.toml` | Generated from `config/.config/starship.toml`; exported as `STARSHIP_CONFIG`. |
-| **btop** | `btop/themes/active.theme` symlink | `btop.conf` stays `color_theme = "active"` with `save_config_on_exit = false`. |
-| **typy** | `typy/theme.toml` symlink | `config.toml` stays `theme = "Active"`; both theme files define `[active]`. |
-| **SketchyBar** | `globals.sh` reads `current` | Reloaded via `sketchybar --reload` (and `sketchybar_top` if running). Toggle icon is intentionally untouched for now. |
-| **JankyBorders** | `bordersrc` + live CLI update | Rounded `4.0` gradient border (`#80c8e0 → #5ca8c8` for Sora, `#cba6f7 → #89b4fa` for Mocha). Alternates are commented in `bordersrc`. |
-| **bat** | `BAT_THEME` in `env.zsh` | Uses `sora` (lowercase) or built-in `Catppuccin Mocha`. |
-| **fzf / eza / zsh** | Sourced from `env.zsh` | `precmd` hook auto-refreshes open shells on the next prompt when `current` changes. |
-| **lazygit** | `config.yml` symlink + `LG_CONFIG_FILE` | Borders/selection come from `gui.theme`; background & diff ANSI colors follow Ghostty. |
-| **yazi** | `yazi/theme.toml` symlink | Swaps between `themes/sora.toml` and `themes/mocha.toml`. |
-| **tmux** | `tmux/.tmux.conf` conditional | Applied after `tpm` so Sora overrides `catppuccin/tmux`; reloaded if a tmux server is running. |
+| Tool                | Mechanism                               | Notes                                                                                                                                 |
+| :------------------ | :-------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------ |
+| **Ghostty**         | `~/.config/theme/ghostty.conf`          | Optional `config-file` include; live-reloaded via Ghostty's native AppleScript `reload_config`.                                       |
+| **Neovim**          | Reads `~/.config/theme/current`         | Live-updates open instances via server sockets; syncs `NotifyBackground` and re-renders active D2 diagrams (`diagram.nvim`).          |
+| **D2 diagrams**     | `code_to_diagram.lua` wrapper           | Prepends Sora `theme-overrides` under Sora (native theme `200` Dark Mauve = Mocha) with separate per-theme PNG caches.                |
+| **Starship**        | `~/.config/theme/starship.toml`         | Generated from `config/.config/starship.toml`; exported as `STARSHIP_CONFIG`.                                                         |
+| **btop**            | `btop/themes/active.theme` symlink      | `btop.conf` stays `color_theme = "active"` with `save_config_on_exit = false`.                                                        |
+| **typy**            | `typy/theme.toml` symlink               | `config.toml` stays `theme = "Active"`; both theme files define `[active]`.                                                           |
+| **SketchyBar**      | `globals.sh` reads `current`            | Reloaded via `sketchybar --reload` (and `sketchybar_top` if running). Toggle icon is intentionally untouched for now.                 |
+| **JankyBorders**    | `bordersrc` + live CLI update           | Rounded `4.0` gradient border (`#80c8e0 → #5ca8c8` for Sora, `#cba6f7 → #89b4fa` for Mocha). Alternates are commented in `bordersrc`. |
+| **bat**             | `BAT_THEME` in `env.zsh`                | Uses `sora` (lowercase) or built-in `Catppuccin Mocha`.                                                                               |
+| **fzf / eza / zsh** | Sourced from `env.zsh`                  | `precmd` hook auto-refreshes open shells on the next prompt when `current` changes.                                                   |
+| **lazygit**         | `config.yml` symlink + `LG_CONFIG_FILE` | Borders/selection come from `gui.theme`; background & diff ANSI colors follow Ghostty.                                                |
+| **yazi**            | `yazi/theme.toml` symlink               | Swaps between `themes/sora.toml` and `themes/mocha.toml`.                                                                             |
+| **tmux**            | `tmux/.tmux.conf` conditional           | Applied after `tpm` so Sora overrides `catppuccin/tmux`; reloaded if a tmux server is running.                                        |
 
 ### Keeping `git status` Clean
 
@@ -260,22 +260,6 @@ stow aerospace config fzf git tmux zsh
 
 ---
 
-## License
+## [License](./LICENSE)
 
-Licensed under the [Do What The Fuck You Want To Public License (WTFPL) v2](LICENSE):
-
-```text
-            DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
-                    Version 2, December 2004
-
- Copyright (C) 2026 Aritra Sanyal
-
- Everyone is permitted to copy and distribute verbatim or modified
- copies of this license document, and changing it is allowed as long
- as the name is changed.
-
-            DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
-   TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
-
-  0. You just DO WHAT THE FUCK YOU WANT TO.
-```
+Licensed under the [WTFPL](LICENSE):
