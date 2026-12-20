@@ -1,0 +1,9 @@
+[sora]
+name = "Sora"
+fg = "#c8d0e0"
+missing = "#586478"
+error = "#c46c78"
+accent = "#80c8e0"
+graph_data = "#80c8e0"
+graph_title = "#c8d0e0"
+graph_axis = "#364050"
