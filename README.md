@@ -14,7 +14,7 @@ Dotfiles are managed using **GNU Stow**, which creates symlinks from this reposi
 Main tools configured in this repository:
 
 - **Window Manager:** Aerospace + JankyBorders (tiling WM & rounded gradient borders)
-- **Status Bar:** SketchyBar (Sora / Catppuccin Mocha palettes, workspace & system monitors)
+- **Status Bar:** SketchyBar (SbarLua horizontal floating double-bordered pills, Sora / Catppuccin Mocha)
 - **Terminal:** Ghostty (Sora / Catppuccin Mocha live toggle)
 - **Shell:** Zsh + Oh My Zsh
 - **Prompt:** Starship (Sora / Catppuccin Mocha palettes)
@@ -108,6 +108,13 @@ Before installing on a fresh macOS machine:
    mkdir -p "$HOME/Library/Application Support/lazygit"
    ln -sfn "$HOME/.config/lazygit/config.yml" "$HOME/Library/Application Support/lazygit/config.yml"
 
+   # SketchyBar SbarLua module & fonts
+   brew install --cask font-sf-pro sf-symbols
+   curl -fsSL https://github.com/kvndrsslr/sketchybar-app-font/releases/download/v2.0.30/sketchybar-app-font.ttf \
+     -o "$HOME/Library/Fonts/sketchybar-app-font.ttf"
+   git clone --depth=1 https://github.com/FelixKratz/SbarLua.git /tmp/SbarLua
+   (cd /tmp/SbarLua && make install) && rm -rf /tmp/SbarLua
+
    # Generate initial runtime theme files & symlinks (defaults to Sora)
    ~/dotfiles/script/set-theme sora
    ```
@@ -148,7 +155,7 @@ Direct script paths (if aliases aren't loaded yet):
 | **Starship**        | `~/.config/theme/starship.toml`         | Generated from `config/.config/starship.toml`; exported as `STARSHIP_CONFIG`.                                                         |
 | **btop**            | `btop/themes/active.theme` symlink      | `btop.conf` stays `color_theme = "active"` with `save_config_on_exit = false`.                                                        |
 | **typy**            | `typy/theme.toml` symlink               | `config.toml` stays `theme = "Active"`; both theme files define `[active]`.                                                           |
-| **SketchyBar**      | `globals.sh` reads `current`            | Reloaded via `sketchybar --reload` (and `sketchybar_top` if running). Toggle icon is intentionally untouched for now.                 |
+| **SketchyBar**      | `colors.lua` reads `current`            | SbarLua horizontal floating double-bordered pills (Apple, AeroSpace app-icon workspaces, front app, Battery, Volume, Date, Clock). |
 | **JankyBorders**    | `bordersrc` + live CLI update           | Rounded `4.0` gradient border (`#80c8e0 → #5ca8c8` for Sora, `#cba6f7 → #89b4fa` for Mocha). Alternates are commented in `bordersrc`. |
 | **bat**             | `BAT_THEME` in `env.zsh`                | Uses `sora` (lowercase) or built-in `Catppuccin Mocha`.                                                                               |
 | **fzf / eza / zsh** | Sourced from `env.zsh`                  | `precmd` hook auto-refreshes open shells on the next prompt when `current` changes.                                                   |
