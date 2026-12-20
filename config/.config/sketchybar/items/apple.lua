@@ -2,22 +2,21 @@ local colors = require("colors")
 local icons = require("icons")
 
 -- Top spacing
-sbar.add("item", { width = 4 })
+sbar.add("item", { width = 6, background = { drawing = false } })
 
 sbar.add("item", "apple", {
-	width = 32,
+	width = 36,
 	icon = {
-		font = { size = 17.0 },
+		font = { size = 18.0 },
 		string = icons.apple,
-		width = 32,
 		padding_left = 0,
 		padding_right = 0,
 		color = colors.sora.primary,
 		align = "center",
 	},
 	label = { drawing = false },
-	padding_left = 4,
-	padding_right = 4,
+	padding_left = 0,
+	padding_right = 0,
 	background = {
 		drawing = true,
 		color = colors.bar.bg,
@@ -30,4 +29,4 @@ sbar.add("item", "apple", {
 })
 
 -- Spacing below apple pill
-sbar.add("item", { width = 6 })
+sbar.add("item", { width = 8, background = { drawing = false } })

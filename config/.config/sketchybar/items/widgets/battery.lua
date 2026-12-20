@@ -2,40 +2,14 @@ local colors = require("colors")
 local icons = require("icons")
 local settings = require("settings")
 
--- Single-item pill (no bracket: SketchyBar v2.24.1 breaks brackets in position=left)
-local battery = sbar.add("item", "widgets.battery", {
+local battery_bg = sbar.add("item", "widgets.battery.bg", {
 	position = "right",
 	update_freq = 120,
-	width = 32,
-	icon = {
-		string = icons.battery._100,
-		color = colors.sora.sage,
-		font = {
-			style = settings.font.style_map["Regular"],
-			size = 13.0,
-		},
-		width = 32,
-		align = "center",
-		padding_left = 0,
-		padding_right = -32,
-		y_offset = 8,
-	},
-	label = {
-		string = "--%",
-		color = colors.white,
-		font = {
-			family = settings.font.numbers,
-			style = settings.font.style_map["Bold"],
-			size = 9.0,
-		},
-		width = 32,
-		align = "center",
-		padding_left = 0,
-		padding_right = 0,
-		y_offset = -8,
-	},
-	padding_left = 3,
-	padding_right = 3,
+	width = 38,
+	padding_left = 0,
+	padding_right = 0,
+	icon = { drawing = false },
+	label = { drawing = false },
 	background = {
 		drawing = true,
 		color = colors.bar.bg,
@@ -46,12 +20,58 @@ local battery = sbar.add("item", "widgets.battery", {
 	},
 })
 
-sbar.add("item", "widgets.battery.padding", {
+local battery_icon = sbar.add("item", "widgets.battery.icon", {
 	position = "right",
-	width = settings.group_paddings,
+	width = 0,
+	padding_left = 0,
+	padding_right = -18,
+	icon = {
+		string = icons.battery._100,
+		color = colors.sora.sage,
+		font = {
+			style = settings.font.style_map["Regular"],
+			size = 13.0,
+		},
+		padding_left = 0,
+		padding_right = 0,
+		align = "center",
+	},
+	label = { drawing = false },
+	background = { drawing = false },
 })
 
-battery:subscribe({ "routine", "power_source_change", "system_woke", "forced" }, function()
+local battery_label = sbar.add("item", "widgets.battery.label", {
+	position = "right",
+	width = 0,
+	padding_left = 0,
+	padding_right = -33,
+	icon = { drawing = false },
+	label = {
+		string = "--%",
+		color = colors.white,
+		font = {
+			family = settings.font.numbers,
+			style = settings.font.style_map["Bold"],
+			size = 9.0,
+		},
+		padding_left = 0,
+		padding_right = 0,
+		align = "center",
+	},
+	background = { drawing = false },
+})
+
+sbar.add("item", "widgets.battery.gap", {
+	position = "right",
+	width = 6,
+	padding_left = 0,
+	padding_right = 0,
+	icon = { drawing = false },
+	label = { drawing = false },
+	background = { drawing = false },
+})
+
+battery_bg:subscribe({ "routine", "power_source_change", "system_woke", "forced" }, function()
 	sbar.exec("pmset -g batt", function(batt_info)
 		local found, _, charge = batt_info:find("(%d+)%%")
 		if not found then
@@ -81,13 +101,15 @@ battery:subscribe({ "routine", "power_source_change", "system_woke", "forced" },
 		end
 
 		local lead = charge < 10 and "0" or ""
-		battery:set({
-			icon = { string = icon, color = color },
-			label = { string = lead .. charge .. "%" },
-		})
+		battery_icon:set({ icon = { string = icon, color = color } })
+		battery_label:set({ label = { string = lead .. charge .. "%" } })
 	end)
 end)
 
-battery:subscribe("mouse.clicked", function()
+local function open_battery()
 	sbar.exec("open 'x-apple.systempreferences:com.apple.preference.battery'")
-end)
+end
+
+for _, item in ipairs({ battery_bg, battery_icon, battery_label }) do
+	item:subscribe("mouse.clicked", open_battery)
+end

@@ -2,39 +2,13 @@ local colors = require("colors")
 local icons = require("icons")
 local settings = require("settings")
 
--- Single-item pill (no bracket: SketchyBar v2.24.1 breaks brackets in position=left)
-local volume = sbar.add("item", "widgets.volume", {
+local volume_bg = sbar.add("item", "widgets.volume.bg", {
 	position = "right",
-	width = 32,
-	icon = {
-		string = icons.volume._100,
-		color = colors.grey,
-		font = {
-			style = settings.font.style_map["Regular"],
-			size = 13.0,
-		},
-		width = 32,
-		align = "center",
-		padding_left = 0,
-		padding_right = -32,
-		y_offset = 8,
-	},
-	label = {
-		string = "--%",
-		color = colors.white,
-		font = {
-			family = settings.font.numbers,
-			style = settings.font.style_map["Bold"],
-			size = 9.0,
-		},
-		width = 32,
-		align = "center",
-		padding_left = 0,
-		padding_right = 0,
-		y_offset = -8,
-	},
-	padding_left = 3,
-	padding_right = 3,
+	width = 38,
+	padding_left = 0,
+	padding_right = 0,
+	icon = { drawing = false },
+	label = { drawing = false },
 	background = {
 		drawing = true,
 		color = colors.bar.bg,
@@ -45,9 +19,55 @@ local volume = sbar.add("item", "widgets.volume", {
 	},
 })
 
-sbar.add("item", "widgets.volume.padding", {
+local volume_icon = sbar.add("item", "widgets.volume.icon", {
 	position = "right",
-	width = settings.group_paddings,
+	width = 0,
+	padding_left = 0,
+	padding_right = -17,
+	icon = {
+		string = icons.volume._100,
+		color = colors.grey,
+		font = {
+			style = settings.font.style_map["Regular"],
+			size = 13.0,
+		},
+		padding_left = 0,
+		padding_right = 0,
+		align = "center",
+	},
+	label = { drawing = false },
+	background = { drawing = false },
+})
+
+local volume_label = sbar.add("item", "widgets.volume.label", {
+	position = "right",
+	width = 0,
+	padding_left = 0,
+	padding_right = -33,
+	icon = { drawing = false },
+	label = {
+		string = "--%",
+		color = colors.white,
+		font = {
+			family = settings.font.numbers,
+			style = settings.font.style_map["Bold"],
+			size = 9.0,
+		},
+		padding_left = 0,
+		padding_right = 0,
+		align = "center",
+	},
+	background = { drawing = false },
+})
+
+sbar.add("item", "widgets.volume.gap", {
+	position = "right",
+	width = 6,
+	padding_left = 0,
+	padding_right = 0,
+	icon = { drawing = false },
+	label = { drawing = false },
+	background = { drawing = false },
 })
 
 local function apply_volume(raw)
@@ -66,25 +86,28 @@ local function apply_volume(raw)
 		icon = icons.volume._10
 	end
 	local lead = vol < 10 and "0" or ""
-	volume:set({
-		icon = { string = icon },
-		label = { string = lead .. vol .. "%" },
-	})
+	volume_icon:set({ icon = { string = icon } })
+	volume_label:set({ label = { string = lead .. vol .. "%" } })
 end
 
-volume:subscribe("volume_change", function(env)
+volume_bg:subscribe("volume_change", function(env)
 	apply_volume(env.INFO)
 end)
 
-volume:subscribe({ "forced", "system_woke" }, function()
+volume_bg:subscribe({ "forced", "system_woke" }, function()
 	sbar.exec("osascript -e 'output volume of (get volume settings)'", apply_volume)
 end)
 
-volume:subscribe("mouse.clicked", function()
+local function open_sound()
 	sbar.exec("open 'x-apple.systempreferences:com.apple.preference.sound'")
-end)
+end
 
-volume:subscribe("mouse.scrolled", function(env)
+local function scroll_volume(env)
 	local delta = env.SCROLL_DELTA
 	sbar.exec('osascript -e "set volume output volume (output volume of (get volume settings) + ' .. delta .. ')"')
-end)
+end
+
+for _, item in ipairs({ volume_bg, volume_icon, volume_label }) do
+	item:subscribe("mouse.clicked", open_sound)
+	item:subscribe("mouse.scrolled", scroll_volume)
+end
