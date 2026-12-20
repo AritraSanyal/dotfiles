@@ -62,7 +62,7 @@ cat > "$THEME_DIR/ghostty.conf" <<EOF
 theme = $GHOSTTY_THEME
 EOF
 
-if pgrep -x Ghostty >/dev/null 2>&1 || pgrep -x ghostty >/dev/null 2>&1; then
+if [[ "$(osascript -e 'application "Ghostty" is running' 2>/dev/null)" == "true" ]]; then
   osascript \
     -e 'tell application "Ghostty"' \
     -e 'if (count of windows) > 0 then perform action "reload_config" on focused terminal of selected tab of front window' \
