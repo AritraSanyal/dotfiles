@@ -3,7 +3,7 @@
 THEME_FILE="$HOME/.config/theme/current"
 THEME="sora"
 if [[ -f "$THEME_FILE" ]]; then
-  THEME="$(tr -d '[:space:]' < "$THEME_FILE")"
+  THEME="$(tr -d '[:space:]' <"$THEME_FILE")"
 fi
 
 if [[ "$THEME" == "mocha" ]]; then
