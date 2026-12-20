@@ -3,23 +3,26 @@ local app_icons = require("helpers.app_icons")
 
 local front_app = sbar.add("item", "front_app", {
 	display = "active",
+	width = 32,
 	icon = {
 		drawing = true,
 		font = "sketchybar-app-font:Regular:15.0",
 		color = colors.sora.steel,
-		padding_left = 4,
-		padding_right = 4,
+		width = 32,
+		padding_left = 0,
+		padding_right = 0,
 		align = "center",
 	},
 	label = { drawing = false },
 	padding_left = 4,
 	padding_right = 4,
 	background = {
+		drawing = true,
 		color = colors.bar.bg,
 		border_color = colors.bg2,
 		border_width = 2,
 		corner_radius = 9,
-		height = 26,
+		height = 30,
 	},
 	updates = true,
 })

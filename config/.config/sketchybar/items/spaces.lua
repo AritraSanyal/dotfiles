@@ -24,94 +24,59 @@ if #workspace_ids == 0 then
 end
 
 local spaces = {}
-local space_apps = {}
-local space_brackets = {}
 local space_paddings = {}
 
 local chip_bg = colors.with_alpha(colors.black, 0.92)
 local chip_icon_color = colors.with_alpha(colors.grey, 0.55)
 
+-- Single-item pills (no brackets: SketchyBar v2.24.1 breaks brackets in position=left)
 for _, sid in ipairs(workspace_ids) do
 	local space = sbar.add("item", "space." .. sid, {
+		width = 32,
 		icon = {
-			font = { family = settings.font.text, style = settings.font.style_map["Heavy"], size = 13.0 },
+			font = { family = settings.font.text, style = settings.font.style_map["Heavy"], size = 12.0 },
 			string = sid,
-			padding_left = 4,
-			padding_right = 4,
+			width = 32,
+			padding_left = 0,
+			padding_right = -32,
+			y_offset = 8,
 			color = colors.white,
 			highlight_color = colors.orange,
 			align = "center",
 		},
-		label = { drawing = false },
+		label = {
+			drawing = false,
+			font = "sketchybar-app-font:Regular:12.0",
+			width = 32,
+			padding_left = 0,
+			padding_right = 0,
+			y_offset = -8,
+			color = colors.white,
+			highlight_color = colors.sora.primary,
+			align = "center",
+		},
 		padding_left = 3,
 		padding_right = 3,
 		background = {
-			color = colors.transparent,
-			border_width = 0,
-			height = 20,
-			corner_radius = 6,
+			drawing = true,
+			color = colors.bar.bg,
+			border_width = 2,
+			height = 42,
+			corner_radius = 9,
+			border_color = colors.bg2,
 		},
-	})
-
-	local app1 = sbar.add("item", "space." .. sid .. ".app1", {
-		drawing = false,
-		icon = { drawing = false },
-		label = {
-			font = "sketchybar-app-font:Regular:14.0",
-			color = colors.white,
-			highlight_color = colors.sora.primary,
-			padding_left = 0,
-			padding_right = 0,
-			align = "center",
-		},
-		padding_left = 1,
-		padding_right = 2,
-		background = { drawing = false },
-	})
-
-	local app2 = sbar.add("item", "space." .. sid .. ".app2", {
-		drawing = false,
-		icon = { drawing = false },
-		label = {
-			font = "sketchybar-app-font:Regular:14.0",
-			color = colors.white,
-			highlight_color = colors.sora.primary,
-			padding_left = 0,
-			padding_right = 0,
-			align = "center",
-		},
-		padding_left = 1,
-		padding_right = 3,
-		background = { drawing = false },
 	})
 
 	spaces[sid] = space
-	space_apps[sid] = { app1, app2 }
-
-	-- Single floating pill bracket wrapping space number + up to 2 stacked app icons
-	space_brackets[sid] = sbar.add("bracket", "space.bracket." .. sid, {
-		space.name,
-		app1.name,
-		app2.name,
-	}, {
-		background = {
-			color = colors.bar.bg,
-			border_color = colors.bg2,
-			border_width = 2,
-			corner_radius = 9,
-		},
-	})
 
 	-- Spacing between full pills (hidden when collapsed into stacked deck)
 	space_paddings[sid] = sbar.add("item", "space.padding." .. sid, {
-		width = 5,
+		width = 4,
 	})
 
-	for _, item in ipairs({ space, app1, app2 }) do
-		item:subscribe("mouse.clicked", function()
-			sbar.exec("aerospace workspace " .. sid)
-		end)
-	end
+	space:subscribe("mouse.clicked", function()
+		sbar.exec("aerospace workspace " .. sid)
+	end)
 end
 
 local function update_all_spaces(focused)
@@ -138,23 +103,29 @@ local function update_all_spaces(focused)
 					local prev_collapsed = false
 					for _, sid in ipairs(workspace_ids) do
 						local space = spaces[sid]
-						local app1, app2 = space_apps[sid][1], space_apps[sid][2]
 						local selected = sid == active
 						local apps = apps_by_ws[sid] or {}
 						local occupied = #apps > 0
 						local collapsed = (not selected) and (not occupied)
 
 						if collapsed then
-							-- Overlapped dimmed stacked chip (no hover fan-out)
+							-- Fixed-width overlapped dimmed deck (no hover fan-out)
 							space:set({
-								padding_left = prev_collapsed and -5 or 2,
-								padding_right = 1,
+								width = 26,
+								padding_left = prev_collapsed and -4 or 3,
+								padding_right = 0,
 								icon = {
 									font = { family = settings.font.text, style = settings.font.style_map["Bold"], size = 10.0 },
+									width = 26,
+									padding_left = 0,
+									padding_right = 0,
+									y_offset = 0,
 									highlight = false,
 									color = chip_icon_color,
-									padding_left = 4,
-									padding_right = 4,
+									align = "center",
+								},
+								label = {
+									drawing = false,
 								},
 								background = {
 									drawing = true,
@@ -165,56 +136,75 @@ local function update_all_spaces(focused)
 									border_color = colors.bg2,
 								},
 							})
-							app1:set({ drawing = false })
-							app2:set({ drawing = false })
-							space_brackets[sid]:set({
-								background = { drawing = false },
-							})
 							space_paddings[sid]:set({ drawing = false })
-						else
-							local g1 = apps[1] and (app_icons[apps[1]] or app_icons["default"]) or nil
+						elseif occupied then
+							-- Up to 2 app icons side-by-side inside the 32px pill below the space number
+							local g1 = app_icons[apps[1]] or app_icons["default"]
 							local g2 = apps[2] and (app_icons[apps[2]] or app_icons["default"]) or nil
+							local icon_str = g2 and (g1 .. " " .. g2) or g1
+							local app_font_size = g2 and 10.0 or 13.0
 
 							space:set({
+								width = 32,
 								padding_left = 3,
-								padding_right = occupied and 2 or 3,
+								padding_right = 3,
 								icon = {
-									font = { family = settings.font.text, style = settings.font.style_map["Heavy"], size = 13.0 },
+									font = { family = settings.font.text, style = settings.font.style_map["Heavy"], size = 12.0 },
+									width = 32,
+									padding_left = 0,
+									padding_right = -32,
+									y_offset = 8,
 									highlight = selected,
 									color = colors.white,
-									padding_left = 4,
-									padding_right = 4,
+									align = "center",
 								},
-								background = { drawing = false },
-							})
-
-							if g1 then
-								app1:set({
+								label = {
 									drawing = true,
-									label = { string = g1, highlight = selected },
-									padding_right = g2 and 2 or 4,
-								})
-							else
-								app1:set({ drawing = false })
-							end
-
-							if g2 then
-								app2:set({
-									drawing = true,
-									label = { string = g2, highlight = selected },
-									padding_right = 4,
-								})
-							else
-								app2:set({ drawing = false })
-							end
-
-							space_brackets[sid]:set({
+									string = icon_str,
+									font = "sketchybar-app-font:Regular:" .. app_font_size,
+									width = 32,
+									padding_left = 0,
+									padding_right = 0,
+									y_offset = -8,
+									highlight = selected,
+									align = "center",
+								},
 								background = {
 									drawing = true,
 									color = colors.bar.bg,
 									border_width = 2,
+									height = 42,
 									corner_radius = 9,
 									border_color = selected and colors.highlight or colors.bg2,
+								},
+							})
+							space_paddings[sid]:set({ drawing = true })
+						else
+							-- Focused & empty: compact highlighted pill
+							space:set({
+								width = 32,
+								padding_left = 3,
+								padding_right = 3,
+								icon = {
+									font = { family = settings.font.text, style = settings.font.style_map["Heavy"], size = 13.0 },
+									width = 32,
+									padding_left = 0,
+									padding_right = 0,
+									y_offset = 0,
+									highlight = true,
+									color = colors.white,
+									align = "center",
+								},
+								label = {
+									drawing = false,
+								},
+								background = {
+									drawing = true,
+									color = colors.bar.bg,
+									border_width = 2,
+									height = 28,
+									corner_radius = 9,
+									border_color = colors.highlight,
 								},
 							})
 							space_paddings[sid]:set({ drawing = true })
