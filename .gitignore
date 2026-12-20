@@ -16,3 +16,10 @@ cagent/
 # Temporary files
 temp.md
 sora-theme.md
+
+# Dynamic theme state (managed by script/set-theme)
+config/.config/theme/current
+config/.config/theme/env.zsh
+config/.config/theme/ghostty.conf
+config/.config/yazi/theme.toml
+config/.config/lazygit/config.yml
