@@ -102,7 +102,7 @@ glog() {
 # ======================================
 
 # Alias to rm diagram cache
-alias rmd="rm -rf ~/.cache/nvim/diagram-cach/d2/*"
+alias rmd="rm -rf ~/.cache/nvim/diagram-cache/d2/*"
 
 # iOS Simulators cleanup and update
 alias sims="$HOME/dotfiles/script/update_ios_simulators.sh"
