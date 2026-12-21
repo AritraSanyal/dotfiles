@@ -123,6 +123,7 @@ end
 -- ============================================================================
 -- 5. WORKSPACE STATE & LAYOUT UPDATER
 -- ============================================================================
+-- Cache focused workspace and per-workspace render keys to skip unchanged IPC updates
 local last_focused = nil
 local prev_state = {}
 
@@ -312,6 +313,7 @@ local space_observer = sbar.add("item", "space_observer", {
 	updates = true,
 })
 
+-- Reuse cached focus on app switches; clear state cache on forced reload/wake
 space_observer:subscribe("aerospace_workspace_change", function(env)
 	update_all_spaces(env.FOCUSED_WORKSPACE)
 end)

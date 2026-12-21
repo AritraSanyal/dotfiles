@@ -3,6 +3,7 @@ local icons = require("icons")
 local settings = require("settings")
 local pill = require("helpers.pill")
 
+-- Volume pill: updates via system volume_change events and supports scroll wheel control
 local volume_bg, volume_icon, volume_label = pill.add_bottom_pill({
 	name = "widgets.volume",
 	icon_str = icons.volume._100,
@@ -17,6 +18,7 @@ local volume_bg, volume_icon, volume_label = pill.add_bottom_pill({
 	label_pad_r = -33,
 })
 
+-- Cached in Lua so scroll events can compute target volume without querying osascript
 local current_volume = 0
 
 local function apply_volume(raw)
@@ -53,6 +55,7 @@ local function open_sound()
 	sbar.exec("open 'x-apple.systempreferences:com.apple.preference.sound'")
 end
 
+-- Clamp locally and apply immediately to avoid spawning nested osascript queries per tick
 local function scroll_volume(env)
 	local delta = tonumber(env.SCROLL_DELTA) or 0
 	if delta == 0 then

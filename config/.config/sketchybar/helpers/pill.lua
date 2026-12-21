@@ -1,9 +1,10 @@
-local colors = require("colors")
 local settings = require("settings")
 
 local M = {}
 
 --- Creates a 4-item vertical-left bottom pill (bg, icon, label, gap).
+--- Uses zero-width icon/label overlays with negative right padding to stack
+--- two centered lines inside a single 38x38 background pill.
 function M.add_bottom_pill(opts)
 	local name = opts.name
 	local bg = sbar.add("item", name .. ".bg", {
@@ -20,6 +21,7 @@ function M.add_bottom_pill(opts)
 		},
 	})
 
+	-- Zero-width overlay anchored inside the 38px bg pill via negative padding_right
 	local icon = sbar.add("item", name .. ".icon", {
 		position = "right",
 		width = 0,
@@ -62,6 +64,7 @@ function M.add_bottom_pill(opts)
 		background = { drawing = false },
 	})
 
+	-- Trailing spacer so adjacent right-anchored pills stay evenly separated
 	sbar.add("item", name .. ".gap", {
 		position = "right",
 		width = 6,

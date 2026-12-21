@@ -4,6 +4,7 @@ local icons = require("icons")
 -- Top spacing
 sbar.add("item", { width = 6, background = { drawing = false } })
 
+-- Static Apple menu pill at the top of the vertical bar
 sbar.add("item", "apple", {
 	width = 36,
 	icon = {

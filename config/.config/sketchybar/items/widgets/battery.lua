@@ -3,6 +3,7 @@ local icons = require("icons")
 local settings = require("settings")
 local pill = require("helpers.pill")
 
+-- Battery pill: polls pmset every 120s and reacts immediately to AC/wake events
 local battery_bg, battery_icon, battery_label = pill.add_bottom_pill({
 	name = "widgets.battery",
 	update_freq = 120,
@@ -47,6 +48,7 @@ battery_bg:subscribe({ "routine", "power_source_change", "system_woke", "forced"
 			color = colors.semantic.warn
 		end
 
+		-- Zero-pad single-digit percentages so two-line pill alignment stays centered
 		local lead = charge < 10 and "0" or ""
 		battery_icon:set({ icon = { string = icon, color = color } })
 		battery_label:set({ label = { string = lead .. charge .. "%" } })

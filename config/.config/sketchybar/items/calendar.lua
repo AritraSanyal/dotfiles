@@ -34,8 +34,10 @@ local _, cal_day, cal_month = pill.add_bottom_pill({
 	label_pad_r = -33,
 })
 
+-- Track last rendered date so cal_day/cal_month only update at midnight or reload/wake
 local last_date = os.date("%Y%m%d")
 
+-- Single 30s timer drives both clock and date pills to avoid redundant wakeups
 clock_bg:subscribe({ "forced", "routine", "system_woke" }, function(env)
 	clock_hh:set({ icon = { string = os.date("%H") } })
 	clock_mm:set({ label = { string = os.date("%M") } })
