@@ -1,93 +1,44 @@
 local colors = require("colors")
 local icons = require("icons")
 local settings = require("settings")
+local pill = require("helpers.pill")
 
-local volume_bg = sbar.add("item", "widgets.volume.bg", {
-	position = "right",
-	width = 38,
-	padding_left = 0,
-	padding_right = 0,
-	icon = { drawing = false },
-	label = { drawing = false },
-	background = {
-		drawing = true,
-		color = colors.bar.bg,
-		border_color = colors.bg2,
-		border_width = 2,
-		corner_radius = 9,
-		height = 38,
-	},
+local volume_bg, volume_icon, volume_label = pill.add_bottom_pill({
+	name = "widgets.volume",
+	icon_str = icons.volume._100,
+	icon_color = colors.grey,
+	icon_font_style = settings.font.style_map["Regular"],
+	icon_size = 13.0,
+	icon_pad_r = -17,
+	label_str = "--%",
+	label_color = colors.white,
+	label_font_family = settings.font.numbers,
+	label_size = 9.0,
+	label_pad_r = -33,
 })
 
-local volume_icon = sbar.add("item", "widgets.volume.icon", {
-	position = "right",
-	width = 0,
-	padding_left = 0,
-	padding_right = -17,
-	icon = {
-		string = icons.volume._100,
-		color = colors.grey,
-		font = {
-			style = settings.font.style_map["Regular"],
-			size = 13.0,
-		},
-		padding_left = 0,
-		padding_right = 0,
-		align = "center",
-	},
-	label = { drawing = false },
-	background = { drawing = false },
-})
-
-local volume_label = sbar.add("item", "widgets.volume.label", {
-	position = "right",
-	width = 0,
-	padding_left = 0,
-	padding_right = -33,
-	icon = { drawing = false },
-	label = {
-		string = "--%",
-		color = colors.white,
-		font = {
-			family = settings.font.numbers,
-			style = settings.font.style_map["Bold"],
-			size = 9.0,
-		},
-		padding_left = 0,
-		padding_right = 0,
-		align = "center",
-	},
-	background = { drawing = false },
-})
-
-sbar.add("item", "widgets.volume.gap", {
-	position = "right",
-	width = 6,
-	padding_left = 0,
-	padding_right = 0,
-	icon = { drawing = false },
-	label = { drawing = false },
-	background = { drawing = false },
-})
+local current_volume = 0
 
 local function apply_volume(raw)
 	local vol = tonumber(raw)
 	if not vol then
 		return
 	end
+	current_volume = math.max(0, math.min(100, math.floor(vol + 0.5)))
+
 	local icon = icons.volume._0
-	if vol > 60 then
+	if current_volume > 60 then
 		icon = icons.volume._100
-	elseif vol > 30 then
+	elseif current_volume > 30 then
 		icon = icons.volume._66
-	elseif vol > 10 then
+	elseif current_volume > 10 then
 		icon = icons.volume._33
-	elseif vol > 0 then
+	elseif current_volume > 0 then
 		icon = icons.volume._10
 	end
-	local lead = vol < 10 and "0" or ""
+	local lead = current_volume < 10 and "0" or ""
 	volume_icon:set({ icon = { string = icon } })
-	volume_label:set({ label = { string = lead .. vol .. "%" } })
+	volume_label:set({ label = { string = lead .. current_volume .. "%" } })
 end
 
 volume_bg:subscribe("volume_change", function(env)
@@ -103,11 +54,17 @@ local function open_sound()
 end
 
 local function scroll_volume(env)
-	local delta = env.SCROLL_DELTA
-	sbar.exec('osascript -e "set volume output volume (output volume of (get volume settings) + ' .. delta .. ')"')
+	local delta = tonumber(env.SCROLL_DELTA) or 0
+	if delta == 0 then
+		return
+	end
+	local target = math.max(0, math.min(100, current_volume + delta))
+	if target == current_volume then
+		return
+	end
+	apply_volume(target)
+	sbar.exec("osascript -e 'set volume output volume " .. target .. "'")
 end
 
-for _, item in ipairs({ volume_bg, volume_icon, volume_label }) do
-	item:subscribe("mouse.clicked", open_sound)
-	item:subscribe("mouse.scrolled", scroll_volume)
-end
+pill.subscribe_all({ volume_bg, volume_icon, volume_label }, "mouse.clicked", open_sound)
+pill.subscribe_all({ volume_bg, volume_icon, volume_label }, "mouse.scrolled", scroll_volume)

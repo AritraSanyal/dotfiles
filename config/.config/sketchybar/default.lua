@@ -27,6 +27,7 @@ sbar.default({
 	},
 	background = {
 		height = 24,
+		color = colors.bar.bg,
 		corner_radius = 9,
 		border_width = 2,
 		border_color = colors.bg2,

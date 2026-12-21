@@ -1,74 +1,21 @@
 local colors = require("colors")
 local icons = require("icons")
 local settings = require("settings")
+local pill = require("helpers.pill")
 
-local battery_bg = sbar.add("item", "widgets.battery.bg", {
-	position = "right",
+local battery_bg, battery_icon, battery_label = pill.add_bottom_pill({
+	name = "widgets.battery",
 	update_freq = 120,
-	width = 38,
-	padding_left = 0,
-	padding_right = 0,
-	icon = { drawing = false },
-	label = { drawing = false },
-	background = {
-		drawing = true,
-		color = colors.bar.bg,
-		border_color = colors.bg2,
-		border_width = 2,
-		corner_radius = 9,
-		height = 38,
-	},
-})
-
-local battery_icon = sbar.add("item", "widgets.battery.icon", {
-	position = "right",
-	width = 0,
-	padding_left = 0,
-	padding_right = -18,
-	icon = {
-		string = icons.battery._100,
-		color = colors.sora.sage,
-		font = {
-			style = settings.font.style_map["Regular"],
-			size = 13.0,
-		},
-		padding_left = 0,
-		padding_right = 0,
-		align = "center",
-	},
-	label = { drawing = false },
-	background = { drawing = false },
-})
-
-local battery_label = sbar.add("item", "widgets.battery.label", {
-	position = "right",
-	width = 0,
-	padding_left = 0,
-	padding_right = -33,
-	icon = { drawing = false },
-	label = {
-		string = "--%",
-		color = colors.white,
-		font = {
-			family = settings.font.numbers,
-			style = settings.font.style_map["Bold"],
-			size = 9.0,
-		},
-		padding_left = 0,
-		padding_right = 0,
-		align = "center",
-	},
-	background = { drawing = false },
-})
-
-sbar.add("item", "widgets.battery.gap", {
-	position = "right",
-	width = 6,
-	padding_left = 0,
-	padding_right = 0,
-	icon = { drawing = false },
-	label = { drawing = false },
-	background = { drawing = false },
+	icon_str = icons.battery._100,
+	icon_color = colors.sora.sage,
+	icon_font_style = settings.font.style_map["Regular"],
+	icon_size = 13.0,
+	icon_pad_r = -18,
+	label_str = "--%",
+	label_color = colors.white,
+	label_font_family = settings.font.numbers,
+	label_size = 9.0,
+	label_pad_r = -33,
 })
 
 battery_bg:subscribe({ "routine", "power_source_change", "system_woke", "forced" }, function()
@@ -110,6 +57,4 @@ local function open_battery()
 	sbar.exec("open 'x-apple.systempreferences:com.apple.preference.battery'")
 end
 
-for _, item in ipairs({ battery_bg, battery_icon, battery_label }) do
-	item:subscribe("mouse.clicked", open_battery)
-end
+pill.subscribe_all({ battery_bg, battery_icon, battery_label }, "mouse.clicked", open_battery)

@@ -1,121 +1,49 @@
 local settings = require("settings")
 local colors = require("colors")
-
--- Verified position=left formula for `right`-anchored items (bottom-to-top):
--- bg    (width=38, bg.height=38, pad=0) -> spans [Y, Y+38].
--- icon  (width=0, pad_r=-18)            -> Y + 7 (top half inside pill).
--- label (width=0, pad_r=-32)            -> Y + 21 (bottom half inside pill).
--- gap   (width=6)                       -> clean 6px gap before next pill above.
-local function add_bottom_pill(name, icon_str, icon_color, icon_size, label_str, label_color, label_size, icon_pad_r, label_pad_r)
-	local bg = sbar.add("item", name .. ".bg", {
-		position = "right",
-		width = 38,
-		padding_left = 0,
-		padding_right = 0,
-		icon = { drawing = false },
-		label = { drawing = false },
-		background = {
-			drawing = true,
-			color = colors.bar.bg,
-			border_color = colors.bg2,
-			border_width = 2,
-			corner_radius = 9,
-			height = 38,
-		},
-	})
-
-	local icon = sbar.add("item", name .. ".icon", {
-		position = "right",
-		width = 0,
-		padding_left = 0,
-		padding_right = icon_pad_r,
-		icon = {
-			string = icon_str,
-			color = icon_color,
-			font = {
-				family = settings.font.numbers,
-				style = settings.font.style_map["Bold"],
-				size = icon_size,
-			},
-			padding_left = 0,
-			padding_right = 0,
-			align = "center",
-		},
-		label = { drawing = false },
-		background = { drawing = false },
-	})
-
-	local label = sbar.add("item", name .. ".label", {
-		position = "right",
-		width = 0,
-		padding_left = 0,
-		padding_right = label_pad_r,
-		icon = { drawing = false },
-		label = {
-			string = label_str,
-			color = label_color,
-			font = {
-				family = settings.font.text,
-				style = settings.font.style_map["Bold"],
-				size = label_size,
-			},
-			padding_left = 0,
-			padding_right = 0,
-			align = "center",
-		},
-		background = { drawing = false },
-	})
-
-	sbar.add("item", name .. ".gap", {
-		position = "right",
-		width = 6,
-		padding_left = 0,
-		padding_right = 0,
-		icon = { drawing = false },
-		label = { drawing = false },
-		background = { drawing = false },
-	})
-
-	return bg, icon, label
-end
+local pill = require("helpers.pill")
 
 -- Bottom spacing
 sbar.add("item", { position = "right", width = 6, padding_left = 0, padding_right = 0, background = { drawing = false } })
 
 -- Clock pill (bottommost): HH over MM
-local clock_bg, clock_hh, clock_mm = add_bottom_pill(
-	"clock",
-	os.date("%H"),
-	colors.sora.primary,
-	13.0,
-	os.date("%M"),
-	colors.sora.primary,
-	13.0,
-	-17,
-	-31
-)
-clock_bg:set({ update_freq = 30 })
+local clock_bg, clock_hh, clock_mm = pill.add_bottom_pill({
+	name = "clock",
+	update_freq = 30,
+	icon_str = os.date("%H"),
+	icon_color = colors.sora.primary,
+	icon_font_family = settings.font.numbers,
+	icon_size = 13.0,
+	icon_pad_r = -17,
+	label_str = os.date("%M"),
+	label_color = colors.sora.primary,
+	label_size = 13.0,
+	label_pad_r = -31,
+})
 
 -- Date pill: day over short month
-local cal_bg, cal_day, cal_month = add_bottom_pill(
-	"cal",
-	os.date("%d"):gsub("^0", ""),
-	colors.white,
-	12.0,
-	os.date("%b"),
-	colors.sora.steel,
-	9.0,
-	-18,
-	-33
-)
-cal_bg:set({ update_freq = 60 })
+local _, cal_day, cal_month = pill.add_bottom_pill({
+	name = "cal",
+	icon_str = os.date("%d"):gsub("^0", ""),
+	icon_color = colors.white,
+	icon_font_family = settings.font.numbers,
+	icon_size = 12.0,
+	icon_pad_r = -18,
+	label_str = os.date("%b"),
+	label_color = colors.sora.steel,
+	label_size = 9.0,
+	label_pad_r = -33,
+})
 
-clock_bg:subscribe({ "forced", "routine", "system_woke" }, function()
+local last_date = os.date("%Y%m%d")
+
+clock_bg:subscribe({ "forced", "routine", "system_woke" }, function(env)
 	clock_hh:set({ icon = { string = os.date("%H") } })
 	clock_mm:set({ label = { string = os.date("%M") } })
-end)
 
-cal_bg:subscribe({ "forced", "routine", "system_woke" }, function()
-	cal_day:set({ icon = { string = os.date("%d"):gsub("^0", "") } })
-	cal_month:set({ label = { string = os.date("%b") } })
+	local today = os.date("%Y%m%d")
+	if today ~= last_date or env.SENDER == "forced" or env.SENDER == "system_woke" then
+		last_date = today
+		cal_day:set({ icon = { string = os.date("%d"):gsub("^0", "") } })
+		cal_month:set({ label = { string = os.date("%b") } })
+	end
 end)

@@ -18,10 +18,6 @@ local front_app = sbar.add("item", "front_app", {
 	padding_right = 0,
 	background = {
 		drawing = true,
-		color = colors.bar.bg,
-		border_color = colors.bg2,
-		border_width = 2,
-		corner_radius = 9,
 		height = 30,
 	},
 	updates = true,

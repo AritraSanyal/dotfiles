@@ -1,6 +1,7 @@
 local colors = require("colors")
 local settings = require("settings")
 local app_icons = require("helpers.app_icons")
+local pill = require("helpers.pill")
 
 -- ============================================================================
 -- 1. STYLE CONFIG
@@ -114,19 +115,23 @@ for _, sid in ipairs(workspace_ids) do
 	space_apps[sid] = app
 	space_gaps[sid] = gap
 
-	for _, item in ipairs({ bg, space, app }) do
-		item:subscribe("mouse.clicked", function()
-			sbar.exec("aerospace workspace " .. sid)
-		end)
-	end
+	pill.subscribe_all({ bg, space, app }, "mouse.clicked", function()
+		sbar.exec("aerospace workspace " .. sid)
+	end)
 end
 
 -- ============================================================================
 -- 5. WORKSPACE STATE & LAYOUT UPDATER
 -- ============================================================================
+local last_focused = nil
+local prev_state = {}
+
 local function update_all_spaces(focused)
 	local function apply(active)
 		active = (active or ""):gsub("%s+", "")
+		if active ~= "" then
+			last_focused = active
+		end
 
 		sbar.exec("aerospace list-windows --all --format '%{workspace}|%{app-name}' 2>/dev/null", function(result)
 			local apps_by_ws = {}
@@ -154,6 +159,12 @@ local function update_all_spaces(focused)
 				local collapsed = (not selected) and not occupied
 
 				if collapsed then
+					local state_key = "collapsed"
+					if prev_state[sid] == state_key then
+						goto continue
+					end
+					prev_state[sid] = state_key
+
 					-- STATE A: Empty & unfocused (no trailing gap so top/bottom spacing stays even)
 					bg:set({ drawing = false })
 					app:set({ drawing = false })
@@ -190,6 +201,12 @@ local function update_all_spaces(focused)
 					local g1 = app_icons[apps[1]] or app_icons["default"]
 					local g2 = apps[2] and (app_icons[apps[2]] or app_icons["default"]) or nil
 					local icon_str = g2 and (g1 .. " " .. g2) or g1
+					local state_key = "occupied:" .. tostring(selected) .. ":" .. icon_str
+					if prev_state[sid] == state_key then
+						goto continue
+					end
+					prev_state[sid] = state_key
+
 					local app_font_size = g2 and 10.0 or 12.0
 
 					bg:set({
@@ -199,10 +216,6 @@ local function update_all_spaces(focused)
 						padding_right = 0,
 						background = {
 							drawing = true,
-							color = colors.bar.bg,
-							border_width = 2,
-							height = 40,
-							corner_radius = 9,
 							border_color = selected and colors.highlight or colors.bg2,
 						},
 					})
@@ -244,6 +257,12 @@ local function update_all_spaces(focused)
 					})
 					gap:set({ drawing = true, width = 6 })
 				else
+					local state_key = "focused_empty"
+					if prev_state[sid] == state_key then
+						goto continue
+					end
+					prev_state[sid] = state_key
+
 					-- STATE C: Focused & empty (full 40x40 highlighted pill)
 					bg:set({ drawing = false })
 					app:set({ drawing = false })
@@ -268,15 +287,12 @@ local function update_all_spaces(focused)
 						},
 						background = {
 							drawing = true,
-							color = colors.bar.bg,
-							border_width = 2,
-							height = 40,
-							corner_radius = 9,
 							border_color = colors.highlight,
 						},
 					})
 					gap:set({ drawing = true, width = 6 })
 				end
+				::continue::
 			end
 		end)
 	end
@@ -300,8 +316,11 @@ space_observer:subscribe("aerospace_workspace_change", function(env)
 	update_all_spaces(env.FOCUSED_WORKSPACE)
 end)
 
-space_observer:subscribe({ "front_app_switched", "forced", "system_woke" }, function()
-	update_all_spaces(nil)
+space_observer:subscribe("front_app_switched", function()
+	update_all_spaces(last_focused)
 end)
 
-update_all_spaces(nil)
+space_observer:subscribe({ "forced", "system_woke" }, function()
+	prev_state = {}
+	update_all_spaces(nil)
+end)

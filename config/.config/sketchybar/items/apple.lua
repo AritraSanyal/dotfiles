@@ -19,10 +19,6 @@ sbar.add("item", "apple", {
 	padding_right = 0,
 	background = {
 		drawing = true,
-		color = colors.bar.bg,
-		border_color = colors.bg2,
-		border_width = 2,
-		corner_radius = 9,
 		height = 36,
 	},
 	click_script = "open -a 'System Information'",

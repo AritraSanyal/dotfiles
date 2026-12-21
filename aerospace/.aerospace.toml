@@ -12,7 +12,7 @@ after-startup-command = [
 
 # Notify Sketchybar when workspace changes
 exec-on-workspace-change = [
-    '/bin/bash',
+    '/bin/sh',
     '-c',
     'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE'
 ]
@@ -127,10 +127,10 @@ alt-shift-8 = 'move-node-to-workspace 8'
 alt-shift-9 = 'move-node-to-workspace 9'
 
 # Join windows into container
-ctrl-alt-h = ['join-with left', 'mode main']
-ctrl-alt-j = ['join-with down', 'mode main']
-ctrl-alt-k = ['join-with up', 'mode main']
-ctrl-alt-l = ['join-with right', 'mode main']
+ctrl-alt-h = 'join-with left'
+ctrl-alt-j = 'join-with down'
+ctrl-alt-k = 'join-with up'
+ctrl-alt-l = 'join-with right'
 
 # Workspace switching
 alt-tab = 'workspace-back-and-forth'
