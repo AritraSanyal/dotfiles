@@ -65,8 +65,8 @@ preset = 'qwerty'
 inner.horizontal = 7
 inner.vertical = 7
 outer.left = 56
-outer.bottom = 10
-outer.top = 10
+outer.bottom = 7
+outer.top = 7
 outer.right = 10
 
 
