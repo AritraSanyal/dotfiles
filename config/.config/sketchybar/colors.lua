@@ -11,6 +11,10 @@ end
 
 local theme = read_theme()
 
+-- INFO:
+-- for colors in hex format a color is represented by
+-- 0xAARRGGBB, 0xff is 100% solid and cc is 0.8 opaque
+
 local themes = {
 	-- Exact Sora palette from aejkatappaja/dotfiles/sketchybar/colors.lua
 	sora = {
@@ -45,7 +49,7 @@ local themes = {
 		},
 
 		highlight = 0xff8898b8,
-		bar = { bg = 0xcc0e1018, border = 0xff222838 },
+		bar = { bg = 0xff0e1018, border = 0xff222838 },
 		popup = { bg = 0xc014161e, border = 0xff586478 },
 		bg1 = 0xff1e2430,
 		bg2 = 0xff222838,
@@ -84,7 +88,7 @@ local themes = {
 		},
 
 		highlight = 0xffcba6f7,
-		bar = { bg = 0xcc1e1e2e, border = 0xff313244 },
+		bar = { bg = 0xff1e1e2e, border = 0xff313244 },
 		popup = { bg = 0xc0181825, border = 0xff6c7086 },
 		bg1 = 0xff313244,
 		bg2 = 0xff45475a,
