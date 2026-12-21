@@ -14,7 +14,7 @@ Dotfiles are managed using **GNU Stow**, which creates symlinks from this reposi
 Main tools configured in this repository:
 
 - **Window Manager:** Aerospace + JankyBorders (tiling WM & rounded gradient borders)
-- **Status Bar:** SketchyBar (SbarLua horizontal floating double-bordered pills, Sora / Catppuccin Mocha)
+- **Status Bar:** SketchyBar (SbarLua vertical left floating pills on landscape displays + `sketchybar_top` horizontal top bar on portrait displays, Sora / Catppuccin Mocha)
 - **Terminal:** Ghostty (Sora / Catppuccin Mocha live toggle)
 - **Shell:** Zsh + Oh My Zsh
 - **Prompt:** Starship (Sora / Catppuccin Mocha palettes)
@@ -32,7 +32,7 @@ Each folder represents a package managed by **GNU Stow**:
 
 ```
 dotfiles
-├── aerospace/      # Aerospace window manager config (~/.aerospace.toml)
+├── aerospace/      # Aerospace source config template (synced to ~/.config/aerospace/aerospace.toml)
 ├── config/         # XDG ~/.config directory
 │   ├── bat/        # bat syntax themes (Sora .tmTheme)
 │   ├── borders/    # JankyBorders gradient config (bordersrc)
@@ -40,7 +40,8 @@ dotfiles
 │   ├── ghostty/    # Ghostty terminal config & Sora theme
 │   ├── lazygit/    # lazygit Sora / Mocha themes
 │   ├── nvim/       # Neovim configuration & D2 diagram theming
-│   ├── sketchybar/ # SketchyBar status bar & plugins
+│   ├── sketchybar/ # SketchyBar left bar (landscape) & shared helpers/themes
+│   ├── sketchybar_top/ # SketchyBar top bar (portrait external displays)
 │   ├── starship.toml # Starship base prompt configuration
 │   ├── theme/      # Shared shell theme snippets (fzf, eza, zsh)
 │   ├── tmux/       # Sora tmux theme config
@@ -49,7 +50,7 @@ dotfiles
 │   └── ...
 ├── fzf/            # fzf shell integration (~/.fzf.zsh)
 ├── git/            # Git configuration (~/.gitconfig)
-├── script/         # Custom helper scripts (set-theme, toggle-theme, update_ios_simulators.sh)
+├── script/         # Custom helper scripts (set-theme, toggle-theme, rotate-display, sync-bars, update_ios_simulators.sh)
 ├── tmux/           # tmux configuration (~/.tmux.conf)
 ├── zsh/            # Zsh configuration (~/.zshrc)
 └── Brewfile        # Homebrew bundle snapshot (packages, casks, fonts)
@@ -95,8 +96,10 @@ Before installing on a fresh macOS machine:
 3. Create symlinks with **stow**:
 
    ```bash
-   stow aerospace config fzf git tmux zsh
+   stow config fzf git tmux zsh
    ```
+
+   > **Note:** Do not stow `aerospace` into `~/.aerospace.toml`; `script/sync-bars` generates `~/.config/aerospace/aerospace.toml` from `aerospace/.aerospace.toml` so outer gaps adapt automatically to portrait/landscape orientation.
 
 4. Run the one-time theme setup:
 
@@ -115,8 +118,13 @@ Before installing on a fresh macOS machine:
    git clone --depth=1 https://github.com/FelixKratz/SbarLua.git /tmp/SbarLua
    (cd /tmp/SbarLua && make install) && rm -rf /tmp/SbarLua
 
-   # Generate initial runtime theme files & symlinks (defaults to Sora)
+   # Second SketchyBar binary alias for portrait top bar
+   mkdir -p "$HOME/.local/bin"
+   ln -sfn /opt/homebrew/bin/sketchybar "$HOME/.local/bin/sketchybar_top"
+
+   # Generate initial runtime theme files, symlinks, and display/bar state
    ~/dotfiles/script/set-theme sora
+   ~/dotfiles/script/sync-bars
    ```
 
    > **Note:** On the first run of `set-theme` while Ghostty is open, macOS
@@ -155,7 +163,7 @@ Direct script paths (if aliases aren't loaded yet):
 | **Starship**        | `~/.config/theme/starship.toml`         | Generated from `config/.config/starship.toml`; exported as `STARSHIP_CONFIG`.                                                         |
 | **btop**            | `btop/themes/active.theme` symlink      | `btop.conf` stays `color_theme = "active"` with `save_config_on_exit = false`.                                                        |
 | **typy**            | `typy/theme.toml` symlink               | `config.toml` stays `theme = "Active"`; both theme files define `[active]`.                                                           |
-| **SketchyBar**      | `colors.lua` reads `current`            | SbarLua horizontal floating double-bordered pills (Apple, AeroSpace app-icon workspaces, front app, Battery, Volume, Date, Clock). |
+| **SketchyBar**      | `colors.lua` reads `current`            | SbarLua floating double-bordered pills (`sketchybar` left bar on landscape, `sketchybar_top` top bar on portrait; Apple, AeroSpace app-icon workspaces, front app, Battery, Volume, Date, Clock). |
 | **JankyBorders**    | `bordersrc` + live CLI update           | Rounded `4.0` gradient border (`#80c8e0 → #5ca8c8` for Sora, `#cba6f7 → #89b4fa` for Mocha). Alternates are commented in `bordersrc`. |
 | **bat**             | `BAT_THEME` in `env.zsh`                | Uses `sora` (lowercase) or built-in `Catppuccin Mocha`.                                                                               |
 | **fzf / eza / zsh** | Sourced from `env.zsh`                  | `precmd` hook auto-refreshes open shells on the next prompt when `current` changes.                                                   |
@@ -172,6 +180,7 @@ Only generated runtime files and active symlinks are ignored in `.gitignore`:
 - `config/.config/theme/env.zsh`
 - `config/.config/theme/ghostty.conf`
 - `config/.config/theme/starship.toml`
+- `config/.config/aerospace/aerospace.toml`
 - `config/.config/btop/themes/active.theme`
 - `config/.config/typy/theme.toml`
 - `config/.config/yazi/theme.toml`
@@ -189,6 +198,26 @@ Only generated runtime files and active symlinks are ignored in `.gitignore`:
 - **D2 cache reset:** use the `rmd` alias (`~/.cache/nvim/diagram-cache/d2/*`)
   if you ever want to clear cached diagram PNGs.
 - **Reloading SketchyBar / AeroSpace:** `skre` and `aerore`.
+- **After editing `aerospace/.aerospace.toml`:** run `~/dotfiles/script/sync-bars` to regenerate `~/.config/aerospace/aerospace.toml` and reload AeroSpace.
+
+---
+
+## Display Orientation (Landscape / Portrait)
+
+When using an external display that switches between landscape and portrait:
+
+```bash
+m0     # Rotate external display to 0° (landscape) and use left bar on all displays
+m90    # Rotate external display to 90° (portrait) and switch external display to sketchybar_top
+m270   # Rotate external display to 270° (portrait) and switch external display to sketchybar_top
+```
+
+- **`script/rotate-display`**: Reads the current mode from `displayplacer list`, swaps resolution dimensions when crossing orientation boundaries, waits for macOS to report the updated frame, and invokes `script/sync-bars`.
+- **`script/sync-bars`**:
+  - Queries `sketchybar --query displays` for portrait (`h > w`) vs landscape (`w >= h`) arrangement IDs.
+  - Writes `~/.cache/sketchybar/displays` so both bars boot straight onto their assigned display(s) without flashing.
+  - Keeps main `sketchybar` (left) on landscape displays and starts/stops `sketchybar_top` (horizontal top) on portrait displays.
+  - Generates `~/.config/aerospace/aerospace.toml` from `aerospace/.aerospace.toml` with portrait-aware gaps (`outer.left = [{ monitor.'Built-in' = 56 }, 7]`, `outer.top = [{ monitor.'Built-in' = 7 }, 50]`).
 
 ---
 
@@ -240,6 +269,7 @@ To check active formatters on any file:
 Custom helper scripts live in [`script/`](script/):
 
 - **`script/set-theme` / `script/toggle-theme`**: Switch all configured apps between `sora` and `mocha`. See [Theme Switching](#theme-switching-sora--catppuccin-mocha) above.
+- **`script/rotate-display` / `script/sync-bars`**: Rotate the external display via `displayplacer`, sync `sketchybar` / `sketchybar_top` per orientation, and regenerate `~/.config/aerospace/aerospace.toml`. See [Display Orientation](#display-orientation-landscape--portrait) above.
 - **`script/update_ios_simulators.sh`**: Interactive CLI tool to clean up old runtime caches, remove unavailable virtual devices, and download the latest iOS platforms. Run via alias:
   ```bash
   sims
@@ -254,8 +284,9 @@ To pull updates, restow, and refresh generated theme files:
 ```bash
 cd ~/dotfiles
 git pull
-stow aerospace config fzf git tmux zsh
+stow config fzf git tmux zsh
 ~/dotfiles/script/set-theme "$(cat ~/.config/theme/current 2>/dev/null || echo sora)"
+~/dotfiles/script/sync-bars
 ```
 
 ---
