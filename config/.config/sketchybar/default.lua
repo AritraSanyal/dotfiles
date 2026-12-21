@@ -50,5 +50,4 @@ sbar.default({
 	padding_left = 2,
 	padding_right = 2,
 	scroll_texts = true,
-	sticky = "on",
 })

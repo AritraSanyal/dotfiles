@@ -159,10 +159,13 @@ alias path="echo $PATH | tr ':' '\n'"
 alias clock="tty-clock -s"
 alias centerclock="tty-clock -s -c"
 
-# DisplayPlacer
-alias m90='displayplacer "id:3AAE6B03-61B3-42F5-0857-D6964E3302DB digree:90"'
-alias m270='displayplacer "id:3AAE6B03-61B3-42F5-0857-D6964E3302DB digree:270"'
-alias m0='displayplacer "id:3AAE6B03-61B3-42F5-0857-D6964E3302DB digree:0"'
+# DisplayPlacer + SketchyBar orientation sync
+_rotate_ext() {
+  "$HOME/dotfiles/script/rotate-display" "$1"
+}
+m90()  { _rotate_ext 90; }
+m270() { _rotate_ext 270; }
+m0()   { _rotate_ext 0; }
 
 # ======================================
 # 🔧 Config Editing Shortcuts

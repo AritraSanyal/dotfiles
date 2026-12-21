@@ -22,6 +22,7 @@ config/.config/theme/current
 config/.config/theme/env.zsh
 config/.config/theme/ghostty.conf
 config/.config/theme/starship.toml
+config/.config/aerospace/aerospace.toml
 config/.config/btop/themes/active.theme
 config/.config/typy/theme.toml
 config/.config/yazi/theme.toml

@@ -1,0 +1,186 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Syncs main SketchyBar (left, landscape displays), sketchybar_top (top, portrait displays),
+# and generated ~/.config/aerospace/aerospace.toml gaps without dirtying git.
+export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
+export USER="${USER:-$(id -un)}"
+
+SENDER="${1:-manual}"
+TOP_BIN="$HOME/.local/bin/sketchybar_top"
+STATE_DIR="$HOME/.cache/sketchybar"
+STATE_FILE="$STATE_DIR/displays"
+AERO_SRC="$HOME/dotfiles/aerospace/.aerospace.toml"
+AERO_OUT="$HOME/.config/aerospace/aerospace.toml"
+LOCK_DIR="/tmp/sync-bars.lock"
+
+# Acquire lock (wait briefly so trailing display_change events converge to final state)
+acquired=0
+for _ in {1..40}; do
+  if mkdir "$LOCK_DIR" 2>/dev/null; then
+    echo "$$" >"$LOCK_DIR/pid"
+    acquired=1
+    break
+  fi
+  # Clean up stale lock if owning process is gone
+  if [[ -f "$LOCK_DIR/pid" ]]; then
+    old_pid="$(cat "$LOCK_DIR/pid" 2>/dev/null || true)"
+    if [[ -z "$old_pid" ]] || ! kill -0 "$old_pid" 2>/dev/null; then
+      rm -rf "$LOCK_DIR"
+      continue
+    fi
+  fi
+  sleep 0.1
+done
+
+if [[ "$acquired" -eq 0 ]]; then
+  exit 0
+fi
+trap 'rm -rf "$LOCK_DIR"' EXIT
+
+query_displays() {
+  python3 - <<'PY'
+import json, subprocess, sys
+try:
+    out = subprocess.check_output(["sketchybar", "--query", "displays"], text=True, stderr=subprocess.DEVNULL)
+    displays = json.loads(out)
+except Exception:
+    sys.exit(1)
+land, port = [], []
+for d in displays:
+    aid = str(d["arrangement-id"])
+    f = d["frame"]
+    if f["h"] > f["w"]:
+        port.append(aid)
+    else:
+        land.append(aid)
+print(",".join(land) or "none", ",".join(port) or "none")
+PY
+}
+
+read_displays_with_retry() {
+  local res=""
+  for _ in {1..15}; do
+    if res="$(query_displays)" && [[ -n "$res" ]]; then
+      echo "$res"
+      return 0
+    fi
+    sleep 0.1
+  done
+  return 1
+}
+
+apply_sync() {
+  local LANDSCAPE_IDS="$1"
+  local PORTRAIT_IDS="$2"
+
+  mkdir -p "$STATE_DIR"
+  local LEFT_DISPLAY TOP_DISPLAY
+  if [[ "$PORTRAIT_IDS" != "none" ]]; then
+    LEFT_DISPLAY="$LANDSCAPE_IDS"
+    TOP_DISPLAY="$PORTRAIT_IDS"
+  else
+    LEFT_DISPLAY="all"
+    TOP_DISPLAY="none"
+  fi
+
+  cat >"$STATE_FILE" <<EOF
+left=${LEFT_DISPLAY}
+top=${TOP_DISPLAY}
+EOF
+
+  # 1. Sync SketchyBar instances
+  if [[ "$PORTRAIT_IDS" != "none" ]]; then
+    if [[ "$LANDSCAPE_IDS" != "none" ]]; then
+      sketchybar --bar hidden=off display="$LANDSCAPE_IDS"
+    else
+      sketchybar --bar hidden=on
+    fi
+
+    if ! pgrep -x sketchybar_top >/dev/null 2>&1; then
+      # Detach into its own session so closing a terminal/shell never kills sketchybar_top
+      SKETCHYBAR_TOP_DISPLAY="$PORTRAIT_IDS" perl -MPOSIX=setsid -e '
+        exit 0 if fork();
+        setsid();
+        open STDIN, "<", "/dev/null";
+        open STDOUT, ">", "/dev/null";
+        open STDERR, ">", "/dev/null";
+        exec @ARGV;
+      ' "$TOP_BIN"
+      # Wait for the last item added before sbar.end_config() so bar.lua has finished applying
+      for _ in {1..40}; do
+        if "$TOP_BIN" --query widgets.battery >/dev/null 2>&1; then
+          break
+        fi
+        sleep 0.1
+      done
+    fi
+    "$TOP_BIN" --bar hidden=off display="$PORTRAIT_IDS"
+    "$TOP_BIN" --trigger forced >/dev/null 2>&1 || true
+  else
+    pkill -x sketchybar_top >/dev/null 2>&1 || true
+    sketchybar --bar hidden=off display=all
+  fi
+
+  # 2. Generate dynamic AeroSpace config with orientation-aware outer gaps
+  if [[ -f "$AERO_SRC" ]]; then
+    mkdir -p "$(dirname "$AERO_OUT")"
+    local TMP_AERO
+    TMP_AERO="$(mktemp)"
+    python3 - "$AERO_SRC" "$TMP_AERO" "$PORTRAIT_IDS" <<'PY'
+import re, sys
+
+src_path, dst_path, portrait_ids = sys.argv[1], sys.argv[2], sys.argv[3]
+has_portrait = portrait_ids != "none"
+with open(src_path, "r", encoding="utf-8") as f:
+    text = f.read()
+
+if has_portrait:
+    text = re.sub(
+        r"^outer\.left\s*=.*$",
+        "outer.left = [{ monitor.'Built-in' = 56 }, 7]",
+        text,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    text = re.sub(
+        r"^outer\.top\s*=.*$",
+        "outer.top = [{ monitor.'Built-in' = 7 }, 50]",
+        text,
+        count=1,
+        flags=re.MULTILINE,
+    )
+
+with open(dst_path, "w", encoding="utf-8") as f:
+    f.write(text)
+PY
+
+    if [[ ! -f "$AERO_OUT" ]] || ! cmp -s "$TMP_AERO" "$AERO_OUT"; then
+      mv "$TMP_AERO" "$AERO_OUT"
+      if pgrep -x AeroSpace >/dev/null 2>&1; then
+        aerospace reload-config >/dev/null 2>&1 || true
+      fi
+    else
+      rm -f "$TMP_AERO"
+    fi
+  fi
+}
+
+if [[ "$SENDER" == "display_change" ]]; then
+  sleep 0.5
+fi
+
+FIRST_READ="$(read_displays_with_retry)" || exit 0
+read -r LANDSCAPE_IDS PORTRAIT_IDS <<<"$FIRST_READ"
+apply_sync "$LANDSCAPE_IDS" "$PORTRAIT_IDS"
+
+# Re-check once after display_change in case macOS updated frame geometry slightly late
+if [[ "$SENDER" == "display_change" ]]; then
+  sleep 0.6
+  if SECOND_READ="$(read_displays_with_retry)"; then
+    if [[ "$SECOND_READ" != "$FIRST_READ" ]]; then
+      read -r LANDSCAPE_IDS PORTRAIT_IDS <<<"$SECOND_READ"
+      apply_sync "$LANDSCAPE_IDS" "$PORTRAIT_IDS"
+    fi
+  fi
+fi

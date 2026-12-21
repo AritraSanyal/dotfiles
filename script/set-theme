@@ -105,8 +105,9 @@ fi
 if command -v sketchybar >/dev/null 2>&1 && pgrep -x sketchybar >/dev/null 2>&1; then
   sketchybar --reload >/dev/null 2>&1 || true
 fi
-if command -v sketchybar_top >/dev/null 2>&1 && pgrep -x sketchybar_top >/dev/null 2>&1; then
-  sketchybar_top --reload >/dev/null 2>&1 || true
+TOP_BIN="$HOME/.local/bin/sketchybar_top"
+if [[ -x "$TOP_BIN" ]] && pgrep -x sketchybar_top >/dev/null 2>&1; then
+  "$TOP_BIN" --reload >/dev/null 2>&1 || true
 fi
 
 # 8. Live-update running Neovim instances via server sockets

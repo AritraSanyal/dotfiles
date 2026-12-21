@@ -1,8 +1,13 @@
 local colors = require("colors")
+local displays = require("helpers.displays")
+
+local target_display = displays.get("left", "all")
 
 -- Transparent floating outer bar in vertical left orientation (aejkatappaja pill style)
 sbar.bar({
 	position = "left",
+	display = target_display ~= "none" and target_display or nil,
+	hidden = target_display == "none" and "on" or "off",
 	topmost = "window",
 	height = 40, -- width in vertical mode
 	color = colors.transparent,

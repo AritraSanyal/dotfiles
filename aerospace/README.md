@@ -18,8 +18,8 @@ If you like **tiling window managers and Vim-style navigation**, you're in the r
 
 When AeroSpace launches, it automatically fires up a few companions:
 
-* **SketchyBar** → the stylish system bar
-* **Borders** → beautiful window borders
+- **SketchyBar** → the stylish system bar
+- **Borders** → beautiful window borders
 
 ```toml
 after-startup-command = [
@@ -63,9 +63,9 @@ enable-normalization-opposite-orientation-for-nested-containers = true
 
 Translation:
 
-* containers don't get weird
-* nested layouts stay readable
-* windows behave logically
+- containers don't get weird
+- nested layouts stay readable
+- windows behave logically
 
 ---
 
@@ -321,13 +321,13 @@ Minimal friction. Maximum focus.
 
 You'll need:
 
-* **AeroSpace**
-* **SketchyBar**
-* **Borders**
+- **AeroSpace**
+- **SketchyBar**
+- **Borders**
 
 Recommended:
 
-* **Nerd Fonts** (for icons)
+- **Nerd Fonts** (for icons)
 
 ---
 
@@ -335,11 +335,10 @@ Recommended:
 
 This setup aims for:
 
-* keyboard-first control
-* minimal mouse usage
-* predictable layouts
-* visual cleanliness
-* left vertical sketchybar
+- keyboard-first control
+- minimal mouse usage
+- predictable layouts
+- visual cleanliness
 
 Basically:
 
@@ -358,4 +357,3 @@ Once you get used to this workflow:
 And suddenly...
 
 **the mouse feels slow.**
-

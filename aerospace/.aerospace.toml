@@ -14,7 +14,7 @@ after-startup-command = [
 exec-on-workspace-change = [
     '/bin/sh',
     '-c',
-    'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE'
+    'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE; pgrep -x sketchybar_top >/dev/null && "$HOME/.local/bin/sketchybar_top" --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE || true'
 ]
 
 # Start AeroSpace when macOS logs in
@@ -67,7 +67,7 @@ inner.vertical = 7
 outer.left = 56
 outer.bottom = 7
 outer.top = 7
-outer.right = 10
+outer.right = 7
 
 
 # -----------------------------

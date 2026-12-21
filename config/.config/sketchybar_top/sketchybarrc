@@ -1,0 +1,12 @@
+#!/usr/bin/env lua
+
+local home = os.getenv("HOME")
+-- Prioritize sketchybar_top overrides, then fall back to main sketchybar shared modules
+package.path = home .. "/.config/sketchybar_top/?.lua;"
+	.. home .. "/.config/sketchybar_top/?/init.lua;"
+	.. home .. "/.config/sketchybar/?.lua;"
+	.. home .. "/.config/sketchybar/?/init.lua;"
+	.. package.path
+
+require("helpers")
+require("init")

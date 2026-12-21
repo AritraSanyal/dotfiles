@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Rotates the external display via displayplacer using its current mode info,
+# then waits for macOS/SketchyBar to report the new geometry and runs sync-bars.
+export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
+export USER="${USER:-$(id -un)}"
+
+TARGET_DEG="${1:-}"
+SCREEN_ID="${2:-3AAE6B03-61B3-42F5-0857-D6964E3302DB}"
+SYNC_SCRIPT="$HOME/dotfiles/script/sync-bars"
+
+if [[ ! "$TARGET_DEG" =~ ^(0|90|180|270)$ ]]; then
+  echo "Usage: $(basename "$0") <0|90|180|270> [screen-uuid]" >&2
+  exit 1
+fi
+
+MODE_INFO="$(
+  python3 - "$SCREEN_ID" "$TARGET_DEG" <<'PY'
+import re, subprocess, sys
+
+screen_id = sys.argv[1]
+target_deg = int(sys.argv[2])
+text = subprocess.check_output(["displayplacer", "list"], text=True)
+
+blocks = text.split("Persistent screen id: ")
+target_block = None
+for block in blocks[1:]:
+    if block.startswith(screen_id):
+        target_block = block
+        break
+
+if not target_block:
+    print(f"ERROR: screen {screen_id} not found", file=sys.stderr)
+    sys.exit(2)
+
+def grab(pattern):
+    m = re.search(pattern, target_block)
+    return m.group(1) if m else ""
+
+res = grab(r"Resolution:\s*(\d+x\d+)")
+hz = grab(r"Hertz:\s*([\d.]+)")
+depth = grab(r"Color Depth:\s*(\d+)")
+scaling = grab(r"Scaling:\s*(on|off)")
+origin = grab(r"Origin:\s*(\(-?\d+,-?\d+\))")
+cur_deg_str = grab(r"Rotation:\s*(\d+)")
+
+if not (res and origin and cur_deg_str):
+    print(f"ERROR: incomplete display info for {screen_id}", file=sys.stderr)
+    sys.exit(3)
+
+w, h = map(int, res.split("x"))
+cur_deg = int(cur_deg_str)
+cur_port = cur_deg in (90, 270)
+tgt_port = target_deg in (90, 270)
+if cur_port != tgt_port:
+    w, h = h, w
+
+print(f"{cur_deg} {w}x{h} {hz or '-'} {depth or '-'} {scaling or 'off'} {origin}")
+PY
+)"
+
+read -r CUR_DEG TARGET_RES HZ DEPTH SCALING ORIGIN <<<"$MODE_INFO"
+
+if [[ "$CUR_DEG" != "$TARGET_DEG" ]]; then
+  FULL_ARG="id:${SCREEN_ID} res:${TARGET_RES} scaling:${SCALING} origin:${ORIGIN} degree:${TARGET_DEG}"
+  if [[ "$HZ" != "-" ]]; then
+    FULL_ARG+=" hz:${HZ}"
+  fi
+  if [[ "$DEPTH" != "-" ]]; then
+    FULL_ARG+=" color_depth:${DEPTH}"
+  fi
+
+  if ! displayplacer "$FULL_ARG"; then
+    # Fallback without hz/color_depth so displayplacer picks the highest valid mode
+    displayplacer "id:${SCREEN_ID} res:${TARGET_RES} scaling:${SCALING} origin:${ORIGIN} degree:${TARGET_DEG}"
+  fi
+
+  # Wait until SketchyBar reports the rotated frame geometry before syncing bars
+  for _ in {1..30}; do
+    MATCHED="$(
+      python3 - "$SCREEN_ID" "$TARGET_DEG" <<'PY' 2>/dev/null || echo "0"
+import json, subprocess, sys
+sid, deg = sys.argv[1], int(sys.argv[2])
+want_port = deg in (90, 270)
+try:
+    out = subprocess.check_output(["sketchybar", "--query", "displays"], text=True, stderr=subprocess.DEVNULL)
+    for d in json.loads(out):
+        if d.get("UUID") == sid:
+            f = d["frame"]
+            is_port = f["h"] > f["w"]
+            print("1" if is_port == want_port else "0")
+            break
+    else:
+        print("0")
+except Exception:
+    print("0")
+PY
+    )"
+    if [[ "$MATCHED" == "1" ]]; then
+      break
+    fi
+    sleep 0.1
+  done
+fi
+
+"$SYNC_SCRIPT" manual
