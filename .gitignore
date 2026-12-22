@@ -14,8 +14,9 @@ cagent/
 **/qBittorrent-data.ini
 
 # Temporary files
-temp.md
-sora-theme.md
+*temp*
+*TEMP*
+*Temp*
 
 # Dynamic theme state (managed by script/set-theme)
 config/.config/theme/current
