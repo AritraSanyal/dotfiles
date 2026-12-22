@@ -15,7 +15,7 @@ cagent/
 
 # Temporary files
 temp.*
-*.temp
+*.tmp
 
 # Dynamic theme state (managed by script/set-theme)
 config/.config/theme/current
