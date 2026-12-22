@@ -14,9 +14,8 @@ cagent/
 **/qBittorrent-data.ini
 
 # Temporary files
-*temp*
-*TEMP*
-*Temp*
+temp.*
+*.temp
 
 # Dynamic theme state (managed by script/set-theme)
 config/.config/theme/current
