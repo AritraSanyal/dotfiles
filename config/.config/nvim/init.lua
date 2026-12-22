@@ -224,6 +224,7 @@ require('lazy').setup {
       map('n', '<leader>sf', function()
         builtin.find_files {
           hidden = true,
+          no_ignore = true,
           file_ignore_patterns = { '^.git/' },
         }
       end, { desc = 'Find files' })
