@@ -26,7 +26,7 @@ def process_md(path: pathlib.Path) -> list[pathlib.Path]:
         if not svg_path.exists() or custom_name:
             diag_dir.mkdir(exist_ok=True)
             subprocess.run(
-                    ["d2","--sketch","-", str(svg_path)],
+                    ["d2","--sketch", "--theme", "200", "-", str(svg_path)],
                     input=body,
                     text=True,
                     check=True,

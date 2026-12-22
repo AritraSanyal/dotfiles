@@ -155,6 +155,45 @@ Direct script paths (if aliases aren't loaded yet):
 
 ### What Switches
 
+![theme-flow](./diagrams/README-theme-flow.svg)
+
+<details>
+<summary>D2 source</summary>
+
+```d2 name=theme-flow
+direction: right
+
+trigger: "theme-toggle\n(set-theme sora|mocha)"
+
+state: "Generated Files" {
+  current: "~/.config/theme/current"
+  env: "env.zsh\n(bat, fzf, eza, zsh)"
+  ghostty: "ghostty.conf"
+  starship: "starship.toml"
+}
+
+links: "Symlink Swaps" {
+  btop: "btop/themes/active.theme"
+  typy: "typy/theme.toml"
+  yazi: "yazi/theme.toml"
+  lazygit: "lazygit/config.yml"
+}
+
+reload: "Live Reloads" {
+  g: "Ghostty (osascript)"
+  n: "Neovim (server sockets)"
+  t: "tmux (source-file)"
+  b: "JankyBorders (bordersrc)"
+  s: "SketchyBar + sketchybar_top"
+}
+
+trigger -> state
+trigger -> links
+trigger -> reload
+```
+
+</details>
+
 | Tool                | Mechanism                               | Notes                                                                                                                                 |
 | :------------------ | :-------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------ |
 | **Ghostty**         | `~/.config/theme/ghostty.conf`          | Optional `config-file` include; live-reloaded via Ghostty's native AppleScript `reload_config`.                                       |
@@ -219,6 +258,35 @@ m270   # Rotate external display to 270° (portrait) and switch external display
   - Keeps main `sketchybar` (left) on landscape displays and starts/stops `sketchybar_top` (horizontal top) on portrait displays.
   - Generates `~/.config/aerospace/aerospace.toml` from `aerospace/.aerospace.toml` with portrait-aware gaps (`outer.left = [{ monitor.'Built-in' = 56 }, 7]`, `outer.top = [{ monitor.'Built-in' = 7 }, 50]`).
 
+![display-sync](./diagrams/README-display-sync.svg)
+
+<details>
+<summary>D2 source</summary>
+
+```d2 name=display-sync
+direction: right
+
+cmd: "m0 / m90 / m270"
+rot: "script/rotate-display\n(displayplacer list + swap WxH)"
+disp: "displayplacer"
+sync: "script/sync-bars\n(lock + portrait check)"
+
+outputs: "Synced Targets" {
+  cache: "~/.cache/sketchybar/displays"
+  left_bar: "sketchybar (left)\nlandscape displays"
+  top_bar: "sketchybar_top (top)\nportrait displays"
+  aero: "~/.config/aerospace/aerospace.toml\n-> aerospace reload-config"
+}
+
+cmd -> rot -> disp -> sync
+sync -> outputs.cache
+sync -> outputs.left_bar
+sync -> outputs.top_bar
+sync -> outputs.aero
+```
+
+</details>
+
 ---
 
 ## Homebrew Packages (`Brewfile`)
@@ -242,6 +310,28 @@ brew bundle dump --force --describe --file=~/dotfiles/Brewfile
 ---
 
 ## Neovim Setup
+
+![terminal-stack](./diagrams/README-terminal-stack.svg)
+
+<details>
+<summary>D2 source</summary>
+
+```d2 name=terminal-stack
+direction: down
+
+ghostty: "Ghostty\n(font, opacity, ghostty.conf)" {
+  tmux: "tmux + TPM\n(Sora override after catppuccin/tmux)" {
+    nvim: "Neovim + lazy.nvim\n(LSP, blink.cmp, conform.nvim, diagram.nvim)"
+  }
+}
+
+reloader: "set-theme"
+reloader -> ghostty: "osascript reload_config"
+reloader -> ghostty.tmux: "tmux source-file"
+reloader -> ghostty.tmux.nvim: "--remote-send colorscheme"
+```
+
+</details>
 
 Plugins and tools are managed automatically:
 
@@ -267,6 +357,28 @@ To check active formatters on any file:
 ## Helper Scripts
 
 Custom helper scripts live in [`script/`](script/):
+
+- **`script/render-d2-md`**: Extracts inline ```` ```d2 ```` blocks from Markdown, compiles them to dark-themed SVGs in `diagrams/`, and folds the D2 source under `<details>` for GitHub.
+
+![d2-pipeline](./diagrams/README-d2-pipeline.svg)
+
+<details>
+<summary>D2 source</summary>
+
+```d2 name=d2-pipeline
+direction: right
+
+edit: "Write fenced d2 block\n(diagram.nvim preview)"
+commit: "git commit"
+hook: ".git/hooks/pre-commit"
+py: "script/render-d2-md\n(d2 --sketch --theme 200)"
+out: "diagrams/<md>-<name|hash>.svg\n+ <details> wrapper"
+gh: "GitHub renders SVG"
+
+edit -> commit -> hook -> py -> out -> gh
+```
+
+</details>
 
 - **`script/set-theme` / `script/toggle-theme`**: Switch all configured apps between `sora` and `mocha`. See [Theme Switching](#theme-switching-sora--catppuccin-mocha) above.
 - **`script/rotate-display` / `script/sync-bars`**: Rotate the external display via `displayplacer`, sync `sketchybar` / `sketchybar_top` per orientation, and regenerate `~/.config/aerospace/aerospace.toml`. See [Display Orientation](#display-orientation-landscape--portrait) above.
