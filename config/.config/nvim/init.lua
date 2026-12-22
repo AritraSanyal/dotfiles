@@ -261,11 +261,13 @@ require('lazy').setup {
       {
         'j-hui/fidget.nvim',
         opts = {
-          -- don't spam while typping
-          supress_on_insert = true,
-          -- clear finished msg quicky
-          display = { done_ttl = 1 },
-          -- ignore = {}
+          progress = {
+            -- don't spam while typping
+            suppress_on_insert = true,
+            -- clear finished msg quicky
+            display = { done_ttl = 1 },
+            -- ignore = {}
+          },
         },
       },
       'saghen/blink.cmp',
