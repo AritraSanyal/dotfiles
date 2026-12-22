@@ -324,6 +324,16 @@ require('lazy').setup {
           sh = { 'shfmt' },
           zsh = { 'shfmt' },
         },
+        formatters = {
+          prettier = {
+            prepend_args = {
+              '--prose-wrap',
+              'always',
+              '--print-width',
+              '80',
+            },
+          },
+        },
       }
     end,
   },
