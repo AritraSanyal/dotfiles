@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+import hashlib, os, pathlib, re, subprocess, sys
+
+BLOCK_RE = re.compile(
+    r"(?:!\[[^\]]*\]\(\./diagrams/[^)]+\.svg\)\s*\n+<details>\s*\n<summary>D2 source</summary>\s*\n+)?"
+    r"(```d2(?:[ \t]+name=([\w-]+))?[ \t]*\n(.*?)```)"
+    r"(?:\s*\n+</details>)?",
+    re.DOTALL,
+)
+
+def process_md(path: pathlib.Path) -> list[pathlib.Path]:
+    text = path.read_text(encoding="utf-8")
+    diag_dir = path.parent / "diagrams"
+    stem = path.stem
+    used: set[str] = set()
+    changed_files: list[pathlib.Path] = []
+
+    def replace(m: re.Match) -> str:
+        custom_name, fence, body = m.group(2), m.group(1), m.group(3)
+        digest = hashlib.sha256(body.encode()).hexdigest()[:8]
+        ident = custom_name or digest
+        svg_name = f"{stem}-{ident}.svg"
+        svg_path = diag_dir / svg_name
+        used.add(svg_name)
+
+        if not svg_path.exists() or custom_name:
+            diag_dir.mkdir(exist_ok=True)
+            subprocess.run(
+                    ["d2","--sketch","-", str(svg_path)],
+                    input=body,
+                    text=True,
+                    check=True,
+            )
+            changed_files.append(svg_path)
+
+        return (
+                f"![{ident}](./diagrams/{svg_name})\n\n"
+                f"<details>\n<summary>D2 source</summary>\n\n"
+                f"{fence}\n\n</details>"
+                )
+    new_text = BLOCK_RE.sub(replace, text)
+    if new_text != text:
+        path.write_text(new_text, encoding="utf-8")
+        changed_files.append(path)
+
+    # Remove orphaned SVGs for this markdown file
+    if diag_dir.exists():
+        for svg in diag_dir.glob(f"{stem}-*.svg"):
+            if svg.name not in used:
+                svg.unlink()
+                changed_files.append(svg)
+    return changed_files
+
+for arg in sys.argv[1:]:
+    p = pathlib.Path(arg)
+    if p.suffix == ".md" and p.exists():
+        process_md(p)
+
+
