@@ -258,7 +258,16 @@ require('lazy').setup {
       { 'williamboman/mason.nvim', config = true },
       { 'williamboman/mason-lspconfig.nvim' },
       { 'WhoIsSethDaniel/mason-tool-installer.nvim' },
-      { 'j-hui/fidget.nvim', opts = {} },
+      {
+        'j-hui/fidget.nvim',
+        opts = {
+          -- don't spam while typping
+          supress_on_insert = true,
+          -- clear finished msg quicky
+          display = { done_ttl = 1 },
+          -- ignore = {}
+        },
+      },
       'saghen/blink.cmp',
     },
     config = function()
