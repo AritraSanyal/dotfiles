@@ -163,9 +163,29 @@ alias centerclock="tty-clock -s -c"
 _rotate_ext() {
   "$HOME/dotfiles/script/rotate-display" "$1"
 }
-m90()  { _rotate_ext 90; }
+m90() { _rotate_ext 90; }
 m270() { _rotate_ext 270; }
-m0()   { _rotate_ext 0; }
+m0() { _rotate_ext 0; }
+
+# ======================================
+# Markdown D2 Hook
+# ======================================
+d2hook() {
+  cat >.git/hooks/pre-commit <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+MD_FILES=()
+while IFS= read -r -d '' f; do MD_FILES+=("$f"); done < <(git diff --cached --name-only -z --diff-filter=ACM -- '*.md')
+[[ ${#MD_FILES[@]} -eq 0 ]] && exit 0
+"$HOME/dotfiles/script/render-d2-md" "${MD_FILES[@]}"
+git add "${MD_FILES[@]}"
+for f in "${MD_FILES[@]}"; do 
+  d="$(dirname "$f")/diagrams"
+  [[ -d "$d" ]] && git add -A "$d"
+done
+EOF
+  chmod +x .git/hooks/pre-commit
+}
 
 # ======================================
 # 🔧 Config Editing Shortcuts
