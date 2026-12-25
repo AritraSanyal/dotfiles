@@ -525,6 +525,10 @@ require('lazy').setup {
         transparent = false,
         italic = true,
         italic_comments = true,
+        on_highlights = function(hl, colors)
+          hl['@markup.strong'] = { fg = colors.gold, bold = true }
+          hl['@markup.italic'] = { fg = colors.teal, italic = true }
+        end,
       }
 
       if read_theme() == 'sora' then
