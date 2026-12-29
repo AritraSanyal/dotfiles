@@ -3,9 +3,7 @@ return {
   'mrcjkb/rustaceanvim',
   version = '^9',
   lazy = false,
-  dependencies = {
-    'saghen/blink.cmp',
-  },
+  dependencies = {},
   config = function()
     vim.g.rustaceanvim = {
       server = {
@@ -22,7 +20,6 @@ return {
           map('<leader>rn', vim.lsp.buf.rename, '[R]e[n]ame')
           map('<leader>ca', vim.lsp.buf.code_action, '[C]ode [A]ction')
         end,
-        capabilities = require('blink.cmp').get_lsp_capabilities(),
       },
     }
   end,
