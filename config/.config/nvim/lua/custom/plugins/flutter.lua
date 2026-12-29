@@ -69,7 +69,7 @@ return {
         },
 
         dev_tools = {
-          autostart = true,
+          autostart = false,
           auto_open_browser = false,
         },
 
