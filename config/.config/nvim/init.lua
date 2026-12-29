@@ -528,7 +528,7 @@ require('lazy').setup {
         on_highlights = function(hl, colors)
           hl['@markup.strong'] = { fg = colors.gold, bold = true }
           hl['@markup.italic'] = { fg = colors.teal, italic = true }
-          hl['@markup.raw'] = { fg = colors.purple }
+          hl['@markup.raw'] = { fg = colors.cyan }
         end,
       }
 
