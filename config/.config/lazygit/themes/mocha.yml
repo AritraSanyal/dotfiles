@@ -1,4 +1,5 @@
 gui:
+  separateStagedAndUnstagedFiles: false
   nerdFontsVersion: "3"
   theme:
     activeBorderColor:
