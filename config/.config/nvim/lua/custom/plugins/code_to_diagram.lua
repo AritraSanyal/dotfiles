@@ -1,6 +1,6 @@
 ---@diagnostic disable:undefined-global
 
---- Helper function to fold diagram code blocks
+--- NOTE: Helper function to fold diagram code blocks
 local function fold_diagrams(bufnr)
   bufnr = bufnr or vim.api.nvim_get_current_buf()
   local ok, parser = pcall(vim.treesitter.get_parser, bufnr, 'markdown')
@@ -90,6 +90,7 @@ return {
   -- 2. Image renderer configured for Ghostty's Kitty graphics protocol
   {
     '3rd/image.nvim',
+    ft = 'markdown',
     dependencies = { 'luarocks.nvim' },
     opts = {
       backend = 'kitty', -- for ghostty natively supports this
