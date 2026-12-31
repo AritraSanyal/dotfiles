@@ -166,6 +166,24 @@ vim.api.nvim_create_autocmd('FileType', {
   end,
 })
 
+-- Dim plain text in Markdown buffers using Markdown Normal
+vim.api.nvim_create_autocmd({ 'FileType', 'BufWinEnter' }, {
+  callback = function(args)
+    if vim.bo[args.buf].buftype ~= '' then
+      return
+    end
+    local win = vim.fn.bufwinid(args.buf)
+    if win == -1 or vim.api.nvim_win_get_config(win).relative ~= '' then
+      return
+    end
+    if vim.bo[args.buf].filetype == 'markdown' then
+      vim.wo[win].winhighlight = 'Normal:MarkdownNormal'
+    else
+      vim.wo[win].winhighlight = ''
+    end
+  end,
+})
+
 -----------------------------------------------------------
 -- Plugins (Lazy.nvim)
 -----------------------------------------------------------
@@ -527,9 +545,10 @@ require('lazy').setup {
         italic = true,
         italic_comments = true,
         on_highlights = function(hl, colors)
-          hl['@markup.strong'] = { fg = colors.gold, bold = true }
-          hl['@markup.italic'] = { fg = colors.teal, italic = true }
-          hl['@markup.raw'] = { fg = colors.cyan }
+          hl['MarkdownNormal'] = { fg = colors.fg_dim, bg = colors.bg }
+          -- hl['@markup.strong'] = { fg = colors.gold, bold = true }
+          -- hl['@markup.italic'] = { fg = colors.teal, italic = true }
+          -- hl['@markup.raw'] = { fg = colors.cyan }
         end,
       }
 
