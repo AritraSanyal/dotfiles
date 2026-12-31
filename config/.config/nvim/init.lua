@@ -88,9 +88,10 @@ vim.opt.inccommand = 'split'
 -- Diagnostic
 -----------------------------------------------------------
 vim.diagnostic.config {
-  virtual_text = {
-    spacing = 4,
-    prefix = ' 󰄮', -- Wrap this in single or double quotes
+  virtual_text = false,
+  virtual_lines = {
+    current_line = true, -- only expand under current cursor line
+    overflow = 'wrap', -- wrap long messages instead of truncating
     source = 'if_many',
   },
   update_in_insert = false,
